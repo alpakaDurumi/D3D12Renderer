@@ -1,6 +1,32 @@
 # D3D12Renderer
 
-Custom 3D rendering engine using Direct3D 12, C++17 and Win32 API
+A custom 3D rendering engine built from scratch with **Direct3D 12**, **C++17** and **Win32 API**, with an **ImGui**-based scene editor.
+
+The goal of this project is to implement rendering techniques with a modern graphics API (Direct3D 12) and, through that, to understand how it works at a low level. It also includes a simple editor for composing scenes.
+
+![preview](./screenshots/1.png)
+
+## Features
+
+### Graphics
+
+- Deferred and forward rendering
+- Dynamic lights and shadows
+    - Directional light (cascaded shadow maps)
+    - Point light (cube shadow map)
+    - Spot light
+    - PCF (Percentage-Closer Filtering) soft shadows
+- Parallax occlusion mapping
+- Blinn-Phong reflection model
+- Selection outline
+- Render graph (pass dependency declarations, automatic resource barriers)
+
+### Editor
+
+- Scene hierarchy and inspector
+- Editor camera (orbit, pan, dolly)
+- Entity picking and multi-selection
+- Runtime creation and removal of entities
 
 ## Used
 
