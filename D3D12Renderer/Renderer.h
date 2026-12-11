@@ -49,9 +49,16 @@ public:
     std::pair<UINT, UINT> GetWindowResolution() const;
     const WCHAR* GetTitle() const;
 
-    void SetWarp(bool value);
-    void SetPix();
-    void SetWindowResolution(UINT width, UINT height);
+    void SetWarp(bool value)
+    {
+        m_useWarpDevice = value;
+    }
+    static void SetPix();
+    void SetWindowResolution(UINT width, UINT height)
+    {
+        m_windowWidth = width == 0 ? m_windowWidth : width;
+        m_windowHeight = height == 0 ? m_windowHeight : height;
+    }
 
     void Init(UINT dpi);
     void BeginFrame();

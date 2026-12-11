@@ -156,11 +156,6 @@ const WCHAR* Renderer::GetTitle() const
     return m_title.c_str();
 }
 
-void Renderer::SetWarp(bool value)
-{
-    m_useWarpDevice = value;
-}
-
 void Renderer::SetPix()
 {
     if (GetModuleHandleW(L"WinPixGpuCapturer.dll") == NULL)
@@ -174,12 +169,6 @@ void Renderer::SetPix()
             OutputDebugStringW(buf);
         }
     }
-}
-
-void Renderer::SetWindowResolution(UINT width, UINT height)
-{
-    m_windowWidth = width == 0 ? m_windowWidth : width;
-    m_windowHeight = height == 0 ? m_windowHeight : height;
 }
 
 void Renderer::Init(UINT dpi)

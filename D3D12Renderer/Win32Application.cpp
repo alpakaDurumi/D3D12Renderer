@@ -267,7 +267,7 @@ void Win32Application::ParseCommandLineArgs(Renderer* pRenderer, LPWSTR lpCmdLin
         if (wcscmp(argv[i], L"-warp") == 0 || wcscmp(argv[i], L"--warp") == 0)
             pRenderer->SetWarp(true);
         if (wcscmp(argv[i], L"-pix") == 0 || wcscmp(argv[i], L"--pix") == 0)
-            pRenderer->SetPix();
+            Renderer::SetPix();
     }
 
     pRenderer->SetWindowResolution(width, height);
