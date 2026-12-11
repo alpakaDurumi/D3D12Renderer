@@ -798,7 +798,7 @@ void Renderer::LoadAssets()
     {
         for (UINT j = 0; j < static_cast<UINT>(TextureAddressingMode::NUM_TEXTURE_ADDRESSING_MODES); ++j)
         {
-            UINT idx = i * static_cast<UINT>(TextureAddressingMode::NUM_TEXTURE_ADDRESSING_MODES) + j;
+            UINT idx = CalcSamplerIndex(static_cast<TextureFiltering>(i), static_cast<TextureAddressingMode>(j));
             const auto cpuHandle = GetCpuDescriptorHandle(baseCpuHandle, idx, incrementSize);
             const auto samplerDesc = GetSamplerDesc(static_cast<TextureFiltering>(i), static_cast<TextureAddressingMode>(j));
             m_device->CreateSampler(&samplerDesc, cpuHandle);

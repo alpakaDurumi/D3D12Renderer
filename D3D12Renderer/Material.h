@@ -61,8 +61,6 @@ public:
     void SetRenderingPath(RenderingPath path);
 
 private:
-    UINT CalcSamplerIndex(TextureFiltering filtering, TextureAddressingMode addressingMode);
-
     MaterialConstantData m_constantData;
     ConstantBufferView m_cbv;
 

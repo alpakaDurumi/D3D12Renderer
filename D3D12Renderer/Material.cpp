@@ -98,8 +98,3 @@ void Material::SetRenderingPath(RenderingPath path)
 {
     m_renderingPath = path;
 }
-
-UINT Material::CalcSamplerIndex(TextureFiltering filtering, TextureAddressingMode addressingMode)
-{
-    return static_cast<UINT>(TextureAddressingMode::NUM_TEXTURE_ADDRESSING_MODES) * static_cast<UINT>(filtering) + static_cast<UINT>(addressingMode);
-}
