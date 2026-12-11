@@ -86,15 +86,7 @@ public:
                 v.position.y = stackStart.y;
                 v.position.z = -stackStart.z * -cosTheta;
                 v.texCoord = {float(j) / numSectors, 1.0f - float(i) / numStacks};
-                if (stackStart.z == 0.0f) // Detect pole
-                {
-                    v.tangent = {1.0f, 0.0f, 0.0f, 1.0f};
-                }
-                else
-                {
-                    DirectX::XMStoreFloat4(&v.tangent, DirectX::XMVector3Normalize(DirectX::XMVectorSet(-stackStart.z * cosTheta, 0.0f, -stackStart.z * sinTheta, 0.0f)));
-                    v.tangent.w = 1.0f;
-                }
+                v.tangent = {cosTheta, 0.0f, sinTheta, 1.0f};
                 DirectX::XMStoreFloat3(&v.normal, DirectX::XMVector3Normalize(DirectX::XMLoadFloat3(&v.position)));
 
                 vertices.push_back(v);
