@@ -33,8 +33,9 @@ SurfaceData CalcSurfaceData(MeshPSInput input, float3 cameraPos)
 {
     SurfaceData data;
     
+    // Index textures and samplers
     uint materialIdx = input.materialIndex;
-    MaterialConstants material = MaterialConstantBuffers[materialIdx];
+    MaterialConstants material = MaterialConstantBuffers[NonUniformResourceIndex(materialIdx)];
     
     uint4 textureIndices = material.textureIndices;
     uint albedoIdx = textureIndices[0];
@@ -50,7 +51,15 @@ SurfaceData CalcSurfaceData(MeshPSInput input, float3 cameraPos)
     float albedoScale = textureTileScales[0];
     float normalMapScale = textureTileScales[1];
     float heightMapScale = textureTileScales[2];
-    
+
+    Texture2D albedo = g_textures[NonUniformResourceIndex(albedoIdx)];
+    Texture2D normalMap = g_textures[NonUniformResourceIndex(normalMapIdx)];
+    Texture2D heightMap = g_textures[NonUniformResourceIndex(heightMapIdx)];
+
+    SamplerState albedoSampler = g_samplers[NonUniformResourceIndex(albedoSamplerIdx)];
+    SamplerState normalMapSampler = g_samplers[NonUniformResourceIndex(normalMapSamplerIdx)];
+    SamplerState heightMapSampler = g_samplers[NonUniformResourceIndex(heightMapSamplerIdx)];
+
     // For POM, use inaccurate inverse-TBN
     float3 iT = normalize(input.tangentWorld);
     float3 iN = normalize(input.normalWorld);
@@ -60,18 +69,18 @@ SurfaceData CalcSurfaceData(MeshPSInput input, float3 cameraPos)
     
     float3 toCameraWorld = normalize(cameraPos - input.posWorld);
     float3 toCameraTangent = normalize(mul(toCameraWorld, iiTBN));
-    
-    float2 texCoord = ParallaxMapping(input.texCoord * heightMapScale, toCameraTangent, g_textures[heightMapIdx], g_samplers[heightMapSamplerIdx]);
+
+    float2 texCoord = ParallaxMapping(input.texCoord * heightMapScale, toCameraTangent, heightMap, heightMapSampler);
     float2 albedoTexCoord = texCoord * albedoScale / heightMapScale;
     float2 normalMapTexCoord = texCoord * normalMapScale / heightMapScale;
-    
+
     // Set up TBN matrix
     float3 B = input.tangentW * cross(input.normalWorld, input.tangentWorld);
     float3x3 TBN = float3x3(input.tangentWorld, B, input.normalWorld);
     
     // Sample textures
-    float3 texColor = g_textures[albedoIdx].Sample(g_samplers[albedoSamplerIdx], albedoTexCoord).rgb;
-    float3 normal = g_textures[normalMapIdx].Sample(g_samplers[normalMapSamplerIdx], normalMapTexCoord).rgb * 2.0f - 1.0f;
+    float3 texColor = albedo.Sample(albedoSampler, albedoTexCoord).rgb;
+    float3 normal = normalMap.Sample(normalMapSampler, normalMapTexCoord).rgb * 2.0f - 1.0f;
     float3 normalWorld = normalize(mul(normal, TBN));
     
     data.albedo = float4(texColor, 1.0f);
