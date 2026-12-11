@@ -32,21 +32,21 @@ ConstantBuffer<MaterialConstants> MaterialConstantBuffers[] : register(b0, space
 SurfaceData CalcSurfaceData(MeshPSInput input, float3 cameraPos)
 {
     SurfaceData data;
-    
+
     // Index textures and samplers
     uint materialIdx = input.materialIndex;
     MaterialConstants material = MaterialConstantBuffers[NonUniformResourceIndex(materialIdx)];
-    
+
     uint4 textureIndices = material.textureIndices;
     uint albedoIdx = textureIndices[0];
     uint normalMapIdx = textureIndices[1];
     uint heightMapIdx = textureIndices[2];
-    
+
     uint4 samplerIndices = material.samplerIndices;
     uint albedoSamplerIdx = samplerIndices[0];
     uint normalMapSamplerIdx = samplerIndices[1];
     uint heightMapSamplerIdx = samplerIndices[2];
-    
+
     float4 textureTileScales = material.textureTileScales;
     float albedoScale = textureTileScales[0];
     float normalMapScale = textureTileScales[1];
@@ -60,29 +60,35 @@ SurfaceData CalcSurfaceData(MeshPSInput input, float3 cameraPos)
     SamplerState normalMapSampler = g_samplers[NonUniformResourceIndex(normalMapSamplerIdx)];
     SamplerState heightMapSampler = g_samplers[NonUniformResourceIndex(heightMapSamplerIdx)];
 
-    // For POM, use inaccurate inverse-TBN
-    float3 iT = normalize(input.tangentWorld);
-    float3 iN = normalize(input.normalWorld);
-    iT = normalize(iT - dot(iT, iN) * iN); // Gram-Schmidt process
-    float3 iB = input.tangentW * cross(iN, iT); // W represents handedness
-    float3x3 iiTBN = transpose(float3x3(iT, iB, iN)); // Inverse of orthogonal matrix is same as transpose.
-    
+    // Set up TBN matrix
+    // Per-pixel bitangent as in MikkTSpace: do not normalize or orthogonalize interpolated T and N.
+    float3 T = input.tangentWorld;
+    float3 N = input.normalWorld;
+    float3 B = input.tangentW * cross(N, T);
+    float3x3 TBN = float3x3(T, B, N);
+
+    // Transform the view vector with inverse(TBN)
+    // inverse(TBN) has columns cross(B, N), cross(N, T), cross(T, B), divided by det.
+    // The result is normalized, so only the sign of det is needed. With C = cross(N, T):
+    //   det = dot(T, cross(B, N))
+    //       = dot(B, cross(N, T))     cyclic property of the scalar triple product
+    //       = dot(tangentW * C, C)    B = tangentW * C
+    //       = tangentW * dot(C, C)    dot(C, C) > 0, so sign(det) = tangentW
     float3 toCameraWorld = normalize(cameraPos - input.posWorld);
-    float3 toCameraTangent = normalize(mul(toCameraWorld, iiTBN));
+    float3 toCameraTangent = normalize(input.tangentW * float3(
+        dot(toCameraWorld, cross(B, N)),
+        dot(toCameraWorld, cross(N, T)),
+        dot(toCameraWorld, cross(T, B))));
 
     float2 texCoord = ParallaxMapping(input.texCoord * heightMapScale, toCameraTangent, heightMap, heightMapSampler);
     float2 albedoTexCoord = texCoord * albedoScale / heightMapScale;
     float2 normalMapTexCoord = texCoord * normalMapScale / heightMapScale;
 
-    // Set up TBN matrix
-    float3 B = input.tangentW * cross(input.normalWorld, input.tangentWorld);
-    float3x3 TBN = float3x3(input.tangentWorld, B, input.normalWorld);
-    
     // Sample textures
     float3 texColor = albedo.Sample(albedoSampler, albedoTexCoord).rgb;
     float3 normal = normalMap.Sample(normalMapSampler, normalMapTexCoord).rgb * 2.0f - 1.0f;
     float3 normalWorld = normalize(mul(normal, TBN));
-    
+
     data.albedo = float4(texColor, 1.0f);
     data.ambient = float4(material.materialAmbient, 1.0f);
     data.specular = float4(material.materialSpecular, 1.0f);
