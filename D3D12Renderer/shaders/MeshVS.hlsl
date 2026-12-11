@@ -29,7 +29,7 @@ MeshPSInput main(VSInput input)
     output.pos = mul(float4(output.posWorld, 1.0f), mul(view, projection));
 #ifndef DEPTH_ONLY
     output.texCoord = input.texCoord;
-    output.tangentWorld = normalize(mul(float4(input.tangent.xyz, 0.0f), instanceData.inverseTranspose).xyz);
+    output.tangentWorld = normalize(mul(float4(input.tangent.xyz, 0.0f), instanceData.world).xyz);
     output.normalWorld = normalize(mul(float4(input.normal, 0.0f), instanceData.inverseTranspose).xyz);
     output.tangentW = input.tangent.w;
     output.materialIndex = instanceData.materialIndex;
