@@ -276,7 +276,7 @@ private:
         std::function<std::vector<ID3D12Resource*>()> provider;
     };
 
-    UINT RegisterHelper(
+    static UINT RegisterHelper(
         const std::string& name,
         bool isPerFrame,
         std::vector<ResourceGroup>& groups,
@@ -296,7 +296,7 @@ private:
         return ret;
     }
 
-    void AddElementHelper(
+    static void AddElementHelper(
         UINT index,
         std::vector<ID3D12Resource*>& pResources,
         std::vector<ResourceGroup>& groups)
@@ -306,7 +306,7 @@ private:
         ++group.elementCount;
     }
 
-    void UpdateElementHelper(
+    static void UpdateElementHelper(
         UINT index,
         UINT elementIndex,
         std::vector<ID3D12Resource*>& pResources,
@@ -317,11 +317,11 @@ private:
         std::copy(pResources.begin(), pResources.end(), group.pResources.begin() + offset);
     }
 
-    ID3D12Resource* ResolveHelper(
+    static ID3D12Resource* ResolveHelper(
         UINT index,
         UINT elementIndex,
         UINT frameIndex,
-        const std::vector<ResourceGroup>& groups) const
+        const std::vector<ResourceGroup>& groups)
     {
         assert(elementIndex < groups[index].elementCount && frameIndex < FrameCount);
 
