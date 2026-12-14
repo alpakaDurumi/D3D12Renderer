@@ -4,7 +4,7 @@
 #include <vector>
 
 #include <DirectXMath.h>
-#include <basetsd.h>
+#include <Windows.h>
 
 struct Vertex
 {

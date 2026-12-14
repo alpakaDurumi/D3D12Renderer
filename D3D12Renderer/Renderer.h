@@ -9,10 +9,9 @@
 
 #include <DirectXCollision.h>
 #include <DirectXMath.h>
-#include <basetsd.h>
+#include <Windows.h>
 #include <d3d12.h>
 #include <dxgi1_6.h>
-#include <minwindef.h>
 #include <wrl/client.h>
 
 #include "Aliases.h"

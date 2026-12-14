@@ -3,7 +3,7 @@
 #include <cstring>
 
 #include <DirectXMath.h>
-#include <minwindef.h>
+#include <Windows.h>
 
 #include "Aliases.h"
 

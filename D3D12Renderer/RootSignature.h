@@ -2,9 +2,8 @@
 
 #include <vector>
 
-#include <basetsd.h>
+#include <Windows.h>
 #include <d3d12.h>
-#include <minwindef.h>
 #include <wrl/client.h>
 
 #include "RendererConfig.h"

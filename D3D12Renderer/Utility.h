@@ -4,7 +4,7 @@
 #include <functional>
 #include <string>
 
-#include <minwindef.h>
+#include <Windows.h>
 
 namespace Utility
 {

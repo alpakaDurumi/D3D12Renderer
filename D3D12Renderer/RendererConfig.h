@@ -1,6 +1,6 @@
 #pragma once
 
-#include <minwindef.h>
+#include <Windows.h>
 
 inline constexpr UINT FrameCount = 2;
 

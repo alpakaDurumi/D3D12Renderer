@@ -5,7 +5,7 @@
 #include <set>
 #include <vector>
 
-#include <basetsd.h>
+#include <Windows.h>
 #include <d3d12.h>
 
 class CommandQueue;

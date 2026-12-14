@@ -2,8 +2,8 @@
 
 #include <vector>
 
+#include <Windows.h>
 #include <d3d12.h>
-#include <minwindef.h>
 #include <wrl/client.h>
 
 class ImGuiDescriptorAllocation;

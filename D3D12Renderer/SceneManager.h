@@ -11,9 +11,8 @@
 
 #include <DirectXCollision.h>
 #include <DirectXMath.h>
-#include <basetsd.h>
+#include <Windows.h>
 #include <d3d12.h>
-#include <minwindef.h>
 
 #include "Aliases.h"
 #include "GpuResource.h"

@@ -4,8 +4,8 @@
 #include <utility>
 #include <vector>
 
+#include <Windows.h>
 #include <d3d12.h>
-#include <minwindef.h>
 
 struct RGBuffer
 {

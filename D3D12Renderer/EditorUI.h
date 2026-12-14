@@ -5,6 +5,7 @@
 #include <unordered_set>
 #include <vector>
 
+#include <Windows.h>
 #include <d3d12.h>
 
 #include "Camera.h"

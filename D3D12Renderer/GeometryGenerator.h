@@ -3,8 +3,7 @@
 #include <vector>
 
 #include <DirectXMath.h>
-#include <basetsd.h>
-#include <minwindef.h>
+#include <Windows.h>
 
 #include "GeometryData.h"
 

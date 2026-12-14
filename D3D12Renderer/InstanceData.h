@@ -1,7 +1,7 @@
 #pragma once
 
 #include <DirectXMath.h>
-#include <minwindef.h>
+#include <Windows.h>
 
 struct InstanceData
 {

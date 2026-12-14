@@ -4,8 +4,8 @@
 #include <cstddef>
 
 #include <DirectXMath.h>
+#include <Windows.h>
 #include <d3d12.h>
-#include <minwindef.h>
 
 #include "ConstantData.h"
 #include "RendererConfig.h"

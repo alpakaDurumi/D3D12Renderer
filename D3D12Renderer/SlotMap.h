@@ -4,7 +4,7 @@
 #include <utility>
 #include <vector>
 
-#include <minwindef.h>
+#include <Windows.h>
 
 template <typename T>
 class SlotMap
