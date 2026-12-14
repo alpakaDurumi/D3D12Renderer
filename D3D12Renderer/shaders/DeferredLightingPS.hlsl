@@ -46,7 +46,7 @@ float4 main(FullScreenPSInput input) : SV_TARGET
     
     static const float filterSize = 5.0f;
     
-    float3 total = float3(0.0f, 0.0f, 0.0f);
+    float3 total = materialAmbient * texColor;
     
     [loop]
     for (uint i = 0; i < numLights; ++i)
@@ -78,7 +78,7 @@ float4 main(FullScreenPSInput input) : SV_TARGET
             
             // Shading in world space
             float3 toLightWorld = -light.lightDir;
-            total += PhongReflection(light, toLightWorld, toCameraWorld, shadowFactor, texColor, normalWorld, materialAmbient, materialSpecular, shininess);
+            total += PhongReflection(light, toLightWorld, toCameraWorld, shadowFactor, texColor, normalWorld, materialSpecular, shininess);
         }
         // Point
         else if (light.type == LIGHT_TYPE_POINT)
@@ -90,7 +90,7 @@ float4 main(FullScreenPSInput input) : SV_TARGET
             
             float factor = CalcAttenuation(dist, light.range) * PCFPoint(light.idxInArray, filterSize, -toLightWorld, normalizedDist, rot);
             
-            total += PhongReflection(light, toLightWorld, toCameraWorld, factor, texColor, normalWorld, materialAmbient, materialSpecular, shininess);
+            total += PhongReflection(light, toLightWorld, toCameraWorld, factor, texColor, normalWorld, materialSpecular, shininess);
         }
         // Spot
         else if (light.type == LIGHT_TYPE_SPOT)
@@ -106,7 +106,7 @@ float4 main(FullScreenPSInput input) : SV_TARGET
             
             float factor = distAtt * angularAtt * PCFSpot(light.idxInArray, filterSize, lightTexCoord, z, rot);
             
-            total += PhongReflection(light, toLightWorld, toCameraWorld, factor, texColor, normalWorld, materialAmbient, materialSpecular, shininess);
+            total += PhongReflection(light, toLightWorld, toCameraWorld, factor, texColor, normalWorld, materialSpecular, shininess);
         }
     }
     
