@@ -20,6 +20,7 @@ The goal of this project is to implement rendering techniques with a modern grap
 - Blinn-Phong reflection model
 - Selection outline
 - Render graph (pass dependency declarations, automatic resource barriers)
+- HDR pipeline (FP16 render target) with ACES filmic tone mapping ([Narkowicz fit](https://knarkowicz.wordpress.com/2016/01/06/aces-filmic-tone-mapping-curve/))
 
 ### Editor
 
