@@ -118,7 +118,7 @@ void FrameResource::CreateSceneColorBuffers(UINT64 width, UINT height)
 {
     for (UINT i = 0; i < SceneColorBufferCount; ++i)
     {
-        const auto format = DXGI_FORMAT_R8G8B8A8_UNORM;
+        const auto format = DXGI_FORMAT_R16G16B16A16_FLOAT;
 
         DirectX::XMVECTORF32 color;
         color.v = DirectX::XMColorSRGBToRGB(DirectX::XMVectorSet(0.5f, 0.5f, 0.5f, 1.0f));
@@ -260,12 +260,12 @@ D3D12_CPU_DESCRIPTOR_HANDLE FrameResource::GetHorizontalDilatedMaskSrvHandle() c
 // ToneMappedBuffer
 void FrameResource::CreateToneMappedBuffer(UINT64 width, UINT height)
 {
-    const auto format = DXGI_FORMAT_R8G8B8A8_UNORM;
+    const auto format = DXGI_FORMAT_R16G16B16A16_FLOAT;
     const auto clearValue = CreateClearValue(format, 0.0f, 0.0f, 0.0f, 0.0f);
 
     m_toneMappedBuffer = Texture(
         m_pDevice,
-        GetTexture2DDesc(width, height, 1, 1, DXGI_FORMAT_R8G8B8A8_UNORM, D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET),
+        GetTexture2DDesc(width, height, 1, 1, format, D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET),
         D3D12_BARRIER_LAYOUT_RENDER_TARGET,
         &clearValue);
 

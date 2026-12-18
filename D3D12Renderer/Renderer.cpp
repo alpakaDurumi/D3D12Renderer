@@ -2072,7 +2072,7 @@ ID3D12PipelineState* Renderer::GetPipelineState(const PSOKey& psoKey)
         {
         case PassType::FORWARD_COLORING:
             psoDesc.NumRenderTargets = 1;
-            psoDesc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM;
+            psoDesc.RTVFormats[0] = DXGI_FORMAT_R16G16B16A16_FLOAT;
             break;
         case PassType::SHADOW_MAP:
             if (psoKey.psName == L"PointLightShadowPS.hlsl")
@@ -2097,7 +2097,7 @@ ID3D12PipelineState* Renderer::GetPipelineState(const PSOKey& psoKey)
         }
         case PassType::DEFERRED_LIGHTING:
             psoDesc.NumRenderTargets = 1;
-            psoDesc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM;
+            psoDesc.RTVFormats[0] = DXGI_FORMAT_R16G16B16A16_FLOAT;
             break;
         case PassType::SELECTION_MASK:
             psoDesc.NumRenderTargets = 1;
@@ -2109,11 +2109,11 @@ ID3D12PipelineState* Renderer::GetPipelineState(const PSOKey& psoKey)
             break;
         case PassType::OUTLINE_DRAWING:
             psoDesc.NumRenderTargets = 1;
-            psoDesc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM;
+            psoDesc.RTVFormats[0] = DXGI_FORMAT_R16G16B16A16_FLOAT;
             break;
         case PassType::TONEMAP:
             psoDesc.NumRenderTargets = 1;
-            psoDesc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM;
+            psoDesc.RTVFormats[0] = DXGI_FORMAT_R16G16B16A16_FLOAT;
             break;
         case PassType::NUM_PASS_TYPES:
             throw std::logic_error("PassType::NUM_PASS_TYPES is not a valid value.");

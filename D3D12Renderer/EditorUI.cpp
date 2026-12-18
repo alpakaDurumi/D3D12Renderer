@@ -647,7 +647,7 @@ void EditorUI::PopulateCommandList(ID3D12GraphicsCommandList* pCommandList)
 
 void EditorUI::UpdateToneMappedBuffersSrvs(ID3D12Device* pDevice, const std::vector<ID3D12Resource*>& pToneMappedBuffers)
 {
-    const auto format = DXGI_FORMAT_R8G8B8A8_UNORM;
+    const auto format = DXGI_FORMAT_R16G16B16A16_FLOAT;
 
     for (UINT i = 0; i < FrameCount; ++i)
         m_toneMappedBufferSrvs[i].Init(pDevice, pToneMappedBuffers[i], D3DHelper::GetSrvDesc(format, 1));
