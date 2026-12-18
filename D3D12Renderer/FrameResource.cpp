@@ -5,6 +5,7 @@
 #include "D3DHelper.h"
 #include "DescriptorAllocation.h"
 #include "InstanceData.h"
+#include "RendererConfig.h"
 #include "UploadAllocation.h"
 #include "Utility.h"
 
@@ -95,7 +96,7 @@ void FrameResource::AcquireBackBuffer(IDXGISwapChain* pSwapChain, UINT frameInde
     ComPtr<ID3D12Resource> backBuffer;
     ThrowIfFailed(pSwapChain->GetBuffer(frameIndex, IID_PPV_ARGS(&backBuffer)));
     m_backBuffer = Texture(std::move(backBuffer));
-    m_backBufferRtv.Init(m_pDevice, m_backBuffer.Get(), GetRtvDesc(DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, 0));
+    m_backBufferRtv.Init(m_pDevice, m_backBuffer.Get(), GetRtvDesc(BackBufferRtvFormat, 0));
 }
 
 ID3D12Resource* FrameResource::GetBackBuffer() const
@@ -118,20 +119,18 @@ void FrameResource::CreateSceneColorBuffers(UINT64 width, UINT height)
 {
     for (UINT i = 0; i < SceneColorBufferCount; ++i)
     {
-        const auto format = DXGI_FORMAT_R16G16B16A16_FLOAT;
-
         DirectX::XMVECTORF32 color;
         color.v = DirectX::XMColorSRGBToRGB(DirectX::XMVectorSet(0.5f, 0.5f, 0.5f, 1.0f));
-        const auto clearValue = CreateClearValue(format, color.f[0], color.f[1], color.f[2], color.f[3]);
+        const auto clearValue = CreateClearValue(SceneColorBufferFormat, color.f[0], color.f[1], color.f[2], color.f[3]);
 
         m_sceneColorBuffers[i] = Texture(
             m_pDevice,
-            GetTexture2DDesc(width, height, 1, 1, format, D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET),
+            GetTexture2DDesc(width, height, 1, 1, SceneColorBufferFormat, D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET),
             D3D12_BARRIER_LAYOUT_RENDER_TARGET,
             &clearValue);
 
-        m_sceneColorBufferRtvs[i].Init(m_pDevice, m_sceneColorBuffers[i].Get(), GetRtvDesc(format, 0));
-        m_sceneColorBufferSrvs[i].Init(m_pDevice, m_sceneColorBuffers[i].Get(), GetSrvDesc(format, 1));
+        m_sceneColorBufferRtvs[i].Init(m_pDevice, m_sceneColorBuffers[i].Get(), GetRtvDesc(SceneColorBufferFormat, 0));
+        m_sceneColorBufferSrvs[i].Init(m_pDevice, m_sceneColorBuffers[i].Get(), GetSrvDesc(SceneColorBufferFormat, 1));
     }
 }
 
@@ -184,47 +183,28 @@ D3D12_CPU_DESCRIPTOR_HANDLE FrameResource::GetGBufferBaseSrvHandle() const
     return m_gBufferSrvs[0].GetHandle();
 }
 
-DXGI_FORMAT FrameResource::GetGBufferFormat(GBufferSlot slot)
-{
-    switch (slot)
-    {
-    case GBufferSlot::ALBEDO:
-        return DXGI_FORMAT_R8G8B8A8_UNORM;
-    case GBufferSlot::NORMAL:
-        return DXGI_FORMAT_R16G16B16A16_FLOAT;
-    case GBufferSlot::MATERIAL_AMBIENT:
-        return DXGI_FORMAT_R8G8B8A8_UNORM;
-    case GBufferSlot::MATERIAL_SPECULAR:
-        return DXGI_FORMAT_R8G8B8A8_UNORM;
-    default:
-        assert(false);
-        return DXGI_FORMAT_UNKNOWN;
-    }
-}
-
 // Masks
 void FrameResource::CreateMasks(UINT64 width, UINT height)
 {
-    const auto format = DXGI_FORMAT_R8_UNORM;
-    const auto clearValue = CreateClearValue(format, 0.0f, 0.0f, 0.0f, 0.0f);
+    const auto clearValue = CreateClearValue(MaskBufferFormat, 0.0f, 0.0f, 0.0f, 0.0f);
 
     m_selectionMask = Texture(
         m_pDevice,
-        GetTexture2DDesc(width, height, 1, 1, format, D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET),
+        GetTexture2DDesc(width, height, 1, 1, MaskBufferFormat, D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET),
         D3D12_BARRIER_LAYOUT_RENDER_TARGET,
         &clearValue);
 
-    m_selectionMaskRtv.Init(m_pDevice, m_selectionMask.Get(), GetRtvDesc(format, 0));
-    m_selectionMaskSrv.Init(m_pDevice, m_selectionMask.Get(), GetSrvDesc(format, 1));
+    m_selectionMaskRtv.Init(m_pDevice, m_selectionMask.Get(), GetRtvDesc(MaskBufferFormat, 0));
+    m_selectionMaskSrv.Init(m_pDevice, m_selectionMask.Get(), GetSrvDesc(MaskBufferFormat, 1));
 
     m_horizontalDilatedMask = Texture(
         m_pDevice,
-        GetTexture2DDesc(width, height, 1, 1, format, D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET),
+        GetTexture2DDesc(width, height, 1, 1, MaskBufferFormat, D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET),
         D3D12_BARRIER_LAYOUT_RENDER_TARGET,
         &clearValue);
 
-    m_horizontalDilatedMaskRtv.Init(m_pDevice, m_horizontalDilatedMask.Get(), GetRtvDesc(format, 0));
-    m_horizontalDilatedMaskSrv.Init(m_pDevice, m_horizontalDilatedMask.Get(), GetSrvDesc(format, 1));
+    m_horizontalDilatedMaskRtv.Init(m_pDevice, m_horizontalDilatedMask.Get(), GetRtvDesc(MaskBufferFormat, 0));
+    m_horizontalDilatedMaskSrv.Init(m_pDevice, m_horizontalDilatedMask.Get(), GetSrvDesc(MaskBufferFormat, 1));
 }
 
 ID3D12Resource* FrameResource::GetSelectionMask() const
@@ -260,16 +240,15 @@ D3D12_CPU_DESCRIPTOR_HANDLE FrameResource::GetHorizontalDilatedMaskSrvHandle() c
 // ToneMappedBuffer
 void FrameResource::CreateToneMappedBuffer(UINT64 width, UINT height)
 {
-    const auto format = DXGI_FORMAT_R16G16B16A16_FLOAT;
-    const auto clearValue = CreateClearValue(format, 0.0f, 0.0f, 0.0f, 0.0f);
+    const auto clearValue = CreateClearValue(ToneMappedBufferFormat, 0.0f, 0.0f, 0.0f, 0.0f);
 
     m_toneMappedBuffer = Texture(
         m_pDevice,
-        GetTexture2DDesc(width, height, 1, 1, format, D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET),
+        GetTexture2DDesc(width, height, 1, 1, ToneMappedBufferFormat, D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET),
         D3D12_BARRIER_LAYOUT_RENDER_TARGET,
         &clearValue);
 
-    m_toneMappedBufferRtv.Init(m_pDevice, m_toneMappedBuffer.Get(), GetRtvDesc(format, 0));
+    m_toneMappedBufferRtv.Init(m_pDevice, m_toneMappedBuffer.Get(), GetRtvDesc(ToneMappedBufferFormat, 0));
 }
 
 ID3D12Resource* FrameResource::GetToneMappedBuffer() const

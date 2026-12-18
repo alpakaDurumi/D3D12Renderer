@@ -64,7 +64,6 @@ public:
     ID3D12Resource* GetGBuffer(GBufferSlot slot) const;
     D3D12_CPU_DESCRIPTOR_HANDLE GetGBufferBaseRtvHandle() const;
     D3D12_CPU_DESCRIPTOR_HANDLE GetGBufferBaseSrvHandle() const;
-    static DXGI_FORMAT GetGBufferFormat(GBufferSlot slot);
 
     // Masks
     void CreateMasks(UINT64 width, UINT height);

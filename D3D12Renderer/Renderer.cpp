@@ -457,15 +457,15 @@ void Renderer::ResizeSceneResolution(UINT width, UINT height)
     m_editorUI.UpdateToneMappedBuffersSrvs(m_device.Get(), pToneMappedBuffers);
 
     // Recreate depth-stencil buffer, DSV, and SRV
-    auto clearValue = CreateClearValue(DXGI_FORMAT_D24_UNORM_S8_UINT, 0.0f, 0);
+    auto clearValue = CreateClearValue(DepthStencilBufferDsvFormat, 0.0f, 0);
     m_depthStencilBuffer = Texture(
         m_device.Get(),
-        GetTexture2DDesc(width, height, 1, 1, DXGI_FORMAT_R24G8_TYPELESS, D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL),
+        GetTexture2DDesc(width, height, 1, 1, DepthStencilBufferFormat, D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL),
         D3D12_BARRIER_LAYOUT_DEPTH_STENCIL_WRITE,
         &clearValue);
-    m_dsv.Init(m_device.Get(), m_depthStencilBuffer.Get(), GetDsvDesc(DXGI_FORMAT_D24_UNORM_S8_UINT));
-    m_readOnlyDsv.Init(m_device.Get(), m_depthStencilBuffer.Get(), GetDsvDesc(DXGI_FORMAT_D24_UNORM_S8_UINT, D3D12_DSV_FLAG_READ_ONLY_DEPTH));
-    m_depthSrv.Init(m_device.Get(), m_depthStencilBuffer.Get(), GetSrvDesc(DXGI_FORMAT_R24_UNORM_X8_TYPELESS, 1));
+    m_dsv.Init(m_device.Get(), m_depthStencilBuffer.Get(), GetDsvDesc(DepthStencilBufferDsvFormat));
+    m_readOnlyDsv.Init(m_device.Get(), m_depthStencilBuffer.Get(), GetDsvDesc(DepthStencilBufferDsvFormat, D3D12_DSV_FLAG_READ_ONLY_DEPTH));
+    m_depthSrv.Init(m_device.Get(), m_depthStencilBuffer.Get(), GetSrvDesc(DepthStencilBufferSrvFormat, 1));
 
     // Update registered info
     auto sceneColorBuffer0 = m_renderGraph.GetRGTexture("SceneColorBuffer0");
@@ -665,7 +665,7 @@ void Renderer::LoadPipeline()
     DXGI_SWAP_CHAIN_DESC1 swapChainDesc = {};
     swapChainDesc.Width = m_windowWidth;
     swapChainDesc.Height = m_windowHeight;
-    swapChainDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+    swapChainDesc.Format = BackBufferFormat;
     swapChainDesc.Stereo = FALSE;
     swapChainDesc.SampleDesc = {1, 0};
     swapChainDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
@@ -762,26 +762,26 @@ void Renderer::LoadAssets()
         {"INSTANCE_INDEX", 0, DXGI_FORMAT_R32_UINT, 1, D3D12_APPEND_ALIGNED_ELEMENT, D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA, 1}};
 
     // Create depth-stencil buffer, DSV, and SRV
-    auto clearValue = CreateClearValue(DXGI_FORMAT_D24_UNORM_S8_UINT, 0.0f, 0);
+    auto clearValue = CreateClearValue(DepthStencilBufferDsvFormat, 0.0f, 0);
     m_depthStencilBuffer = Texture(
         m_device.Get(),
-        GetTexture2DDesc(m_sceneWidth, m_sceneHeight, 1, 1, DXGI_FORMAT_R24G8_TYPELESS, D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL),
+        GetTexture2DDesc(m_sceneWidth, m_sceneHeight, 1, 1, DepthStencilBufferFormat, D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL),
         D3D12_BARRIER_LAYOUT_DEPTH_STENCIL_WRITE,
         &clearValue);
     m_dsv = DepthStencilView(
         m_device.Get(),
         m_depthStencilBuffer.Get(),
-        GetDsvDesc(DXGI_FORMAT_D24_UNORM_S8_UINT),
+        GetDsvDesc(DepthStencilBufferDsvFormat),
         m_descriptorAllocators[D3D12_DESCRIPTOR_HEAP_TYPE_DSV].Allocate());
     m_readOnlyDsv = DepthStencilView(
         m_device.Get(),
         m_depthStencilBuffer.Get(),
-        GetDsvDesc(DXGI_FORMAT_D24_UNORM_S8_UINT, D3D12_DSV_FLAG_READ_ONLY_DEPTH),
+        GetDsvDesc(DepthStencilBufferDsvFormat, D3D12_DSV_FLAG_READ_ONLY_DEPTH),
         m_descriptorAllocators[D3D12_DESCRIPTOR_HEAP_TYPE_DSV].Allocate());
     m_depthSrv = ShaderResourceView(
         m_device.Get(),
         m_depthStencilBuffer.Get(),
-        GetSrvDesc(DXGI_FORMAT_R24_UNORM_X8_TYPELESS, 1),
+        GetSrvDesc(DepthStencilBufferSrvFormat, 1),
         m_descriptorAllocators[D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV].Allocate());
 
     m_viewport = {0.0f, 0.0f, static_cast<float>(m_sceneWidth), static_cast<float>(m_sceneHeight), 0.0f, 1.0f};
@@ -1002,7 +1002,7 @@ void Renderer::LoadAssets()
         "DirectionalLight",
         false,
         D3D12_BARRIER_LAYOUT_DEPTH_STENCIL_WRITE,
-        GetSubresourceCount(m_device.Get(), GetTexture2DDesc(m_defaultShadowMapResolution, m_defaultShadowMapResolution, MAX_CASCADES, 1, DXGI_FORMAT_R32_TYPELESS, D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL)),
+        GetSubresourceCount(m_device.Get(), GetTexture2DDesc(m_defaultShadowMapResolution, m_defaultShadowMapResolution, MAX_CASCADES, 1, ShadowDepthBufferFormat, D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL)),
         [this]() {
             auto& lights = m_sceneManager.GetDirectionalLights();
             const UINT count = static_cast<UINT>(lights.size());
@@ -1016,7 +1016,7 @@ void Renderer::LoadAssets()
         "PointLight",
         false,
         D3D12_BARRIER_LAYOUT_RENDER_TARGET,
-        GetSubresourceCount(m_device.Get(), GetTexture2DDesc(m_defaultShadowMapResolution, m_defaultShadowMapResolution, POINT_LIGHT_ARRAY_SIZE, 1, DXGI_FORMAT_R32_TYPELESS, D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET)),
+        GetSubresourceCount(m_device.Get(), GetTexture2DDesc(m_defaultShadowMapResolution, m_defaultShadowMapResolution, POINT_LIGHT_ARRAY_SIZE, 1, PointShadowMapFormat, D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET)),
         [this]() {
             auto& lights = m_sceneManager.GetPointLights();
             const UINT count = static_cast<UINT>(lights.size());
@@ -1030,7 +1030,7 @@ void Renderer::LoadAssets()
         "SpotLight",
         false,
         D3D12_BARRIER_LAYOUT_DEPTH_STENCIL_WRITE,
-        GetSubresourceCount(m_device.Get(), GetTexture2DDesc(m_defaultShadowMapResolution, m_defaultShadowMapResolution, SPOT_LIGHT_ARRAY_SIZE, 1, DXGI_FORMAT_R32_TYPELESS, D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL)),
+        GetSubresourceCount(m_device.Get(), GetTexture2DDesc(m_defaultShadowMapResolution, m_defaultShadowMapResolution, SPOT_LIGHT_ARRAY_SIZE, 1, ShadowDepthBufferFormat, D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL)),
         [this]() {
             auto& lights = m_sceneManager.GetSpotLights();
             const UINT count = static_cast<UINT>(lights.size());
@@ -2064,7 +2064,7 @@ ID3D12PipelineState* Renderer::GetPipelineState(const PSOKey& psoKey)
         psoDesc.RasterizerState = rasterizerDesc;
         psoDesc.BlendState = blendDesc;
         psoDesc.DepthStencilState = depthStencilDesc;
-        psoDesc.DSVFormat = passType == PassType::SHADOW_MAP ? DXGI_FORMAT_D32_FLOAT : DXGI_FORMAT_D24_UNORM_S8_UINT;
+        psoDesc.DSVFormat = passType == PassType::SHADOW_MAP ? ShadowDepthBufferDsvFormat : DepthStencilBufferDsvFormat;
         psoDesc.SampleMask = UINT_MAX;
         psoDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
 
@@ -2072,13 +2072,13 @@ ID3D12PipelineState* Renderer::GetPipelineState(const PSOKey& psoKey)
         {
         case PassType::FORWARD_COLORING:
             psoDesc.NumRenderTargets = 1;
-            psoDesc.RTVFormats[0] = DXGI_FORMAT_R16G16B16A16_FLOAT;
+            psoDesc.RTVFormats[0] = SceneColorBufferFormat;
             break;
         case PassType::SHADOW_MAP:
             if (psoKey.psName == L"PointLightShadowPS.hlsl")
             {
                 psoDesc.NumRenderTargets = 1;
-                psoDesc.RTVFormats[0] = DXGI_FORMAT_R32_FLOAT;
+                psoDesc.RTVFormats[0] = PointShadowMapRtvFormat;
             }
             else
             {
@@ -2091,29 +2091,29 @@ ID3D12PipelineState* Renderer::GetPipelineState(const PSOKey& psoKey)
             psoDesc.NumRenderTargets = numSlots;
             for (UINT i = 0; i < numSlots; ++i)
             {
-                psoDesc.RTVFormats[i] = FrameResource::GetGBufferFormat(static_cast<GBufferSlot>(i));
+                psoDesc.RTVFormats[i] = GetGBufferFormat(static_cast<GBufferSlot>(i));
             }
             break;
         }
         case PassType::DEFERRED_LIGHTING:
             psoDesc.NumRenderTargets = 1;
-            psoDesc.RTVFormats[0] = DXGI_FORMAT_R16G16B16A16_FLOAT;
+            psoDesc.RTVFormats[0] = SceneColorBufferFormat;
             break;
         case PassType::SELECTION_MASK:
             psoDesc.NumRenderTargets = 1;
-            psoDesc.RTVFormats[0] = DXGI_FORMAT_R8_UNORM;
+            psoDesc.RTVFormats[0] = MaskBufferFormat;
             break;
         case PassType::HORIZONTAL_DILATE:
             psoDesc.NumRenderTargets = 1;
-            psoDesc.RTVFormats[0] = DXGI_FORMAT_R8_UNORM;
+            psoDesc.RTVFormats[0] = MaskBufferFormat;
             break;
         case PassType::OUTLINE_DRAWING:
             psoDesc.NumRenderTargets = 1;
-            psoDesc.RTVFormats[0] = DXGI_FORMAT_R16G16B16A16_FLOAT;
+            psoDesc.RTVFormats[0] = SceneColorBufferFormat;
             break;
         case PassType::TONEMAP:
             psoDesc.NumRenderTargets = 1;
-            psoDesc.RTVFormats[0] = DXGI_FORMAT_R16G16B16A16_FLOAT;
+            psoDesc.RTVFormats[0] = ToneMappedBufferFormat;
             break;
         case PassType::NUM_PASS_TYPES:
             throw std::logic_error("PassType::NUM_PASS_TYPES is not a valid value.");

@@ -5,6 +5,7 @@
 #include "D3DHelper.h"
 #include "DescriptorAllocation.h"
 #include "GpuResource.h"
+#include "RendererConfig.h"
 
 using namespace DirectX;
 using namespace D3DHelper;
@@ -200,16 +201,16 @@ void Light::SetRangeConstants(float range)
 // Create depth buffer, init DSVs
 void Light::CreateDepthStencilBuffers(ID3D12Device10* pDevice)
 {
-    const auto clearValue = CreateClearValue(DXGI_FORMAT_D32_FLOAT, 0.0f, 0);
+    const auto clearValue = CreateClearValue(ShadowDepthBufferDsvFormat, 0.0f, 0);
     const UINT16 arraySize = GetRequiredArraySize(m_type);
 
     m_depthBuffer = Texture(
         pDevice,
-        GetTexture2DDesc(m_shadowMapResolution, m_shadowMapResolution, arraySize, 1, DXGI_FORMAT_R32_TYPELESS, D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL),
+        GetTexture2DDesc(m_shadowMapResolution, m_shadowMapResolution, arraySize, 1, ShadowDepthBufferFormat, D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL),
         D3D12_BARRIER_LAYOUT_DEPTH_STENCIL_WRITE,
         &clearValue);
     for (UINT i = 0; i < arraySize; ++i)
-        m_dsvs[i].Init(pDevice, m_depthBuffer.Get(), GetDsvDesc2DArray(DXGI_FORMAT_D32_FLOAT, i));
+        m_dsvs[i].Init(pDevice, m_depthBuffer.Get(), GetDsvDesc2DArray(ShadowDepthBufferDsvFormat, i));
 }
 
 DirectionalLight::DirectionalLight(
@@ -220,7 +221,7 @@ DirectionalLight::DirectionalLight(
     UINT shadowMapResolution)
     : Light(pDevice, std::move(dsvAllocation), std::move(srvAllocation), std::move(cbvAllocation), shadowMapResolution, LightType::DIRECTIONAL)
 {
-    m_srv.Init(pDevice, m_depthBuffer.Get(), GetSrvDesc2DArray(DXGI_FORMAT_R32_FLOAT, 1, MAX_CASCADES));
+    m_srv.Init(pDevice, m_depthBuffer.Get(), GetSrvDesc2DArray(ShadowDepthBufferSrvFormat, 1, MAX_CASCADES));
 }
 
 void XM_CALLCONV DirectionalLight::SetWorldTransform(FXMMATRIX world)
@@ -288,7 +289,7 @@ const std::array<BoundingOrientedBox, MAX_CASCADES>& DirectionalLight::GetBoundi
 void DirectionalLight::ChangeShadowMapResolution(ID3D12Device10* pDevice, UINT shadowMapResolution)
 {
     Light::ChangeShadowMapResolution(pDevice, shadowMapResolution);
-    m_srv.Init(pDevice, m_depthBuffer.Get(), GetSrvDesc2DArray(DXGI_FORMAT_R32_FLOAT, 1, MAX_CASCADES));
+    m_srv.Init(pDevice, m_depthBuffer.Get(), GetSrvDesc2DArray(ShadowDepthBufferSrvFormat, 1, MAX_CASCADES));
 }
 
 PointLight::PointLight(
@@ -392,18 +393,18 @@ void PointLight::SetRange(float range)
 // Create render targets, init RTVs
 void PointLight::CreateRenderTargets(ID3D12Device10* pDevice)
 {
-    const auto clearValue = CreateClearValue(DXGI_FORMAT_R32_FLOAT, 1.0f, 0.0f, 0.0f, 0.0f);
+    const auto clearValue = CreateClearValue(PointShadowMapRtvFormat, 1.0f, 0.0f, 0.0f, 0.0f);
 
     m_renderTarget = Texture(
         pDevice,
-        GetTexture2DDesc(m_shadowMapResolution, m_shadowMapResolution, POINT_LIGHT_ARRAY_SIZE, 1, DXGI_FORMAT_R32_TYPELESS, D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET),
+        GetTexture2DDesc(m_shadowMapResolution, m_shadowMapResolution, POINT_LIGHT_ARRAY_SIZE, 1, PointShadowMapFormat, D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET),
         D3D12_BARRIER_LAYOUT_RENDER_TARGET,
         &clearValue);
     for (UINT i = 0; i < POINT_LIGHT_ARRAY_SIZE; ++i)
-        m_rtvs[i].Init(pDevice, m_renderTarget.Get(), GetRtvDesc2DArray(DXGI_FORMAT_R32_FLOAT, 0, i, 1));
+        m_rtvs[i].Init(pDevice, m_renderTarget.Get(), GetRtvDesc2DArray(PointShadowMapRtvFormat, 0, i, 1));
 
     // Init SRV for render target we've created just before. NOT for depth buffer!
-    m_srv.Init(pDevice, m_renderTarget.Get(), GetSrvDescCube(DXGI_FORMAT_R32_FLOAT, 1));
+    m_srv.Init(pDevice, m_renderTarget.Get(), GetSrvDescCube(PointShadowMapSrvFormat, 1));
 }
 
 SpotLight::SpotLight(
@@ -414,7 +415,7 @@ SpotLight::SpotLight(
     UINT shadowMapResolution)
     : Light(pDevice, std::move(dsvAllocation), std::move(srvAllocation), std::move(cbvAllocation), shadowMapResolution, LightType::SPOT)
 {
-    m_srv.Init(pDevice, m_depthBuffer.Get(), GetSrvDesc(DXGI_FORMAT_R32_FLOAT, 1));
+    m_srv.Init(pDevice, m_depthBuffer.Get(), GetSrvDesc(ShadowDepthBufferSrvFormat, 1));
     SetAngles(45.0f, 20.0f); // Set default angle
 }
 
@@ -449,7 +450,7 @@ const BoundingFrustum& SpotLight::GetBoundingFrustum() const
 void SpotLight::ChangeShadowMapResolution(ID3D12Device10* pDevice, UINT shadowMapResolution)
 {
     Light::ChangeShadowMapResolution(pDevice, shadowMapResolution);
-    m_srv.Init(pDevice, m_depthBuffer.Get(), GetSrvDesc(DXGI_FORMAT_R32_FLOAT, 1));
+    m_srv.Init(pDevice, m_depthBuffer.Get(), GetSrvDesc(ShadowDepthBufferSrvFormat, 1));
 }
 
 float SpotLight::GetRange() const

@@ -59,7 +59,7 @@ void EditorUI::Init(
     init_info.Device = pDevice;
     init_info.CommandQueue = pCommandQueue;
     init_info.NumFramesInFlight = FrameCount;
-    init_info.RTVFormat = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+    init_info.RTVFormat = BackBufferRtvFormat;
     init_info.DSVFormat = DXGI_FORMAT_UNKNOWN;
     init_info.UserData = &m_imguiDescriptorAllocator;
     init_info.SrvDescriptorHeap = m_imguiDescriptorAllocator.GetDescriptorHeap();
@@ -647,10 +647,8 @@ void EditorUI::PopulateCommandList(ID3D12GraphicsCommandList* pCommandList)
 
 void EditorUI::UpdateToneMappedBuffersSrvs(ID3D12Device* pDevice, const std::vector<ID3D12Resource*>& pToneMappedBuffers)
 {
-    const auto format = DXGI_FORMAT_R16G16B16A16_FLOAT;
-
     for (UINT i = 0; i < FrameCount; ++i)
-        m_toneMappedBufferSrvs[i].Init(pDevice, pToneMappedBuffers[i], D3DHelper::GetSrvDesc(format, 1));
+        m_toneMappedBufferSrvs[i].Init(pDevice, pToneMappedBuffers[i], D3DHelper::GetSrvDesc(ToneMappedBufferFormat, 1));
 }
 
 void EditorUI::SetDpiScale(float value)
