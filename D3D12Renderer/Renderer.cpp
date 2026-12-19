@@ -464,7 +464,7 @@ void Renderer::ResizeSceneResolution(UINT width, UINT height)
         D3D12_BARRIER_LAYOUT_DEPTH_STENCIL_WRITE,
         &clearValue);
     m_dsv.Init(m_device.Get(), m_depthStencilBuffer.Get(), GetDsvDesc(DepthStencilBufferDsvFormat));
-    m_readOnlyDsv.Init(m_device.Get(), m_depthStencilBuffer.Get(), GetDsvDesc(DepthStencilBufferDsvFormat, D3D12_DSV_FLAG_READ_ONLY_DEPTH));
+    m_readOnlyDsv.Init(m_device.Get(), m_depthStencilBuffer.Get(), GetDsvDesc(DepthStencilBufferDsvFormat, D3D12_DSV_FLAG_READ_ONLY_DEPTH | D3D12_DSV_FLAG_READ_ONLY_STENCIL));
     m_depthSrv.Init(m_device.Get(), m_depthStencilBuffer.Get(), GetSrvDesc(DepthStencilBufferSrvFormat, 1));
 
     // Update registered info
@@ -776,7 +776,7 @@ void Renderer::LoadAssets()
     m_readOnlyDsv = DepthStencilView(
         m_device.Get(),
         m_depthStencilBuffer.Get(),
-        GetDsvDesc(DepthStencilBufferDsvFormat, D3D12_DSV_FLAG_READ_ONLY_DEPTH),
+        GetDsvDesc(DepthStencilBufferDsvFormat, D3D12_DSV_FLAG_READ_ONLY_DEPTH | D3D12_DSV_FLAG_READ_ONLY_STENCIL),
         m_descriptorAllocators[D3D12_DESCRIPTOR_HEAP_TYPE_DSV].Allocate());
     m_depthSrv = ShaderResourceView(
         m_device.Get(),
