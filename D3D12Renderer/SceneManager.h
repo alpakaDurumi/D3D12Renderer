@@ -294,7 +294,8 @@ public:
         TransientUploadAllocator& uploadAllocator,
         const std::vector<UINT8>& textureSrc,
         UINT width,
-        UINT height);
+        UINT height,
+        bool isSRGB);
 
     AssetTextureHandle AddAssetTexture(
         ID3D12GraphicsCommandList7* pCommandList,

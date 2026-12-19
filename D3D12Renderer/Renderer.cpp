@@ -811,13 +811,13 @@ void Renderer::LoadAssets()
         auto allocations = m_descriptorAllocators[D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV].Allocate(3).Split();
 
         // index 0: white albedo
-        m_sceneManager.AddAssetTexture(pCommandList, std::move(allocations[0]), uploadAllocator, {255, 255, 255, 255}, 1, 1);
+        m_sceneManager.AddAssetTexture(pCommandList, std::move(allocations[0]), uploadAllocator, {255, 255, 255, 255}, 1, 1, true);
 
         // index 1: flat normal  (128, 128, 255) in linear space
-        m_sceneManager.AddAssetTexture(pCommandList, std::move(allocations[1]), uploadAllocator, {128, 128, 255, 255}, 1, 1);
+        m_sceneManager.AddAssetTexture(pCommandList, std::move(allocations[1]), uploadAllocator, {128, 128, 255, 255}, 1, 1, false);
 
         // index 2: black height
-        m_sceneManager.AddAssetTexture(pCommandList, std::move(allocations[2]), uploadAllocator, {0, 0, 0, 255}, 1, 1);
+        m_sceneManager.AddAssetTexture(pCommandList, std::move(allocations[2]), uploadAllocator, {0, 0, 0, 255}, 1, 1, false);
 
         auto hDefaultMat = CreateMaterial("builtin://material/default");
         auto* pDefaultMat = m_sceneManager.GetMaterial(hDefaultMat);

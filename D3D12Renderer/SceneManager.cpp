@@ -163,9 +163,12 @@ AssetTextureHandle SceneManager::AddAssetTexture(
     TransientUploadAllocator& uploadAllocator,
     const std::vector<UINT8>& textureSrc,
     UINT width,
-    UINT height)
+    UINT height,
+    bool isSRGB)
 {
-    auto resourceDesc = D3DHelper::GetTexture2DDesc(width, height, 1, 1, DXGI_FORMAT_R8G8B8A8_UNORM);
+    const DXGI_FORMAT format = isSRGB ? DXGI_FORMAT_R8G8B8A8_UNORM_SRGB : DXGI_FORMAT_R8G8B8A8_UNORM;
+
+    auto resourceDesc = D3DHelper::GetTexture2DDesc(width, height, 1, 1, format);
     Texture texture(m_pDevice, resourceDesc, D3D12_BARRIER_LAYOUT_COPY_DEST, nullptr, D3D12_HEAP_TYPE_DEFAULT);
 
     // Calculate required size for data upload
