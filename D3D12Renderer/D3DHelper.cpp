@@ -506,11 +506,21 @@ void ConvertToDDS(
     }
     else
     {
-        // Setting SRGB flag does not change image data. It only affects format of metadata.
-        HRESULT hr = LoadFromWICFile(srcFilePath.c_str(), isSRGB ? WIC_FLAGS_DEFAULT_SRGB : WIC_FLAGS_NONE, &info, image);
+        // Ignore the color space metadata in the file. isSRGB decides the format.
+        HRESULT hr = LoadFromWICFile(srcFilePath.c_str(), WIC_FLAGS_IGNORE_SRGB, &info, image);
         if (FAILED(hr))
         {
             throw std::runtime_error("Could not load WIC texture.");
+        }
+
+        if (isSRGB)
+        {
+            // Changes format of loaded data
+            info.format = MakeSRGB(info.format);
+            if (!image.OverrideFormat(info.format))
+            {
+                throw std::runtime_error("Could not override the format of WIC texture.");
+            }
         }
     }
 
