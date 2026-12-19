@@ -65,6 +65,8 @@ UINT CalcSubresourceIndex(
     UINT mipLevels,
     UINT arraySize);
 
+// flipImage: flips the image vertically. Use it for assets whose UV origin is at the bottom-left
+// (OpenGL convention), since D3D places the UV origin at the top-left
 void ConvertToDDS(
     const std::wstring& filePath,
     bool isSRGB,
