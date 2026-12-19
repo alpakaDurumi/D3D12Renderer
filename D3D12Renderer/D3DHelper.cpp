@@ -464,14 +464,15 @@ UINT CalcSubresourceIndex(
 }
 
 void ConvertToDDS(
-    const std::wstring& filePath,
+    const std::wstring& srcFilePath,
+    const std::wstring& ddsFilePath,
     bool isSRGB,
     bool useBlockCompress,
     bool flipImage)
 {
     bool isHDR = false;
 
-    std::wstring ext = Utility::GetFileExtension(filePath);
+    std::wstring ext = Utility::GetFileExtension(srcFilePath);
 
     // Load texture based on file extension
     // No exr extension considered yet
@@ -480,7 +481,7 @@ void ConvertToDDS(
 
     if (ext == L"dds")
     {
-        HRESULT hr = LoadFromDDSFile(filePath.c_str(), DDS_FLAGS_NONE, &info, image);
+        HRESULT hr = LoadFromDDSFile(srcFilePath.c_str(), DDS_FLAGS_NONE, &info, image);
         if (FAILED(hr))
         {
             throw std::runtime_error("Could not load DDS texture.");
@@ -488,7 +489,7 @@ void ConvertToDDS(
     }
     else if (ext == L"tga")
     {
-        HRESULT hr = LoadFromTGAFile(filePath.c_str(), &info, image);
+        HRESULT hr = LoadFromTGAFile(srcFilePath.c_str(), &info, image);
         if (FAILED(hr))
         {
             throw std::runtime_error("Could not load TGA texture.");
@@ -497,7 +498,7 @@ void ConvertToDDS(
     else if (ext == L"hdr")
     {
         isHDR = true;
-        HRESULT hr = LoadFromHDRFile(filePath.c_str(), &info, image);
+        HRESULT hr = LoadFromHDRFile(srcFilePath.c_str(), &info, image);
         if (FAILED(hr))
         {
             throw std::runtime_error("Could not load HDR texture.");
@@ -506,7 +507,7 @@ void ConvertToDDS(
     else
     {
         // Setting SRGB flag does not change image data. It only affects format of metadata.
-        HRESULT hr = LoadFromWICFile(filePath.c_str(), isSRGB ? WIC_FLAGS_DEFAULT_SRGB : WIC_FLAGS_NONE, &info, image);
+        HRESULT hr = LoadFromWICFile(srcFilePath.c_str(), isSRGB ? WIC_FLAGS_DEFAULT_SRGB : WIC_FLAGS_NONE, &info, image);
         if (FAILED(hr))
         {
             throw std::runtime_error("Could not load WIC texture.");
@@ -635,8 +636,7 @@ void ConvertToDDS(
     }
 
     // Save DDS file
-    const std::wstring resultName = Utility::RemoveFileExtension(filePath) + L".dds";
-    HRESULT hr = SaveToDDSFile(image.GetImages(), image.GetImageCount(), image.GetMetadata(), DDS_FLAGS_NONE, resultName.c_str());
+    HRESULT hr = SaveToDDSFile(image.GetImages(), image.GetImageCount(), image.GetMetadata(), DDS_FLAGS_NONE, ddsFilePath.c_str());
     if (FAILED(hr))
     {
         throw std::runtime_error("Failed to save dds file.");

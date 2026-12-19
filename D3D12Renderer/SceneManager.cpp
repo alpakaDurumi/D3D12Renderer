@@ -215,18 +215,22 @@ AssetTextureHandle SceneManager::AddAssetTexture(
     ID3D12GraphicsCommandList7* pCommandList,
     DescriptorAllocation&& srvAllocation,
     TransientUploadAllocator& uploadAllocator,
-    const std::wstring& filePath,
+    const std::wstring& srcFilePath,
     bool isSRGB,
     bool useBlockCompress,
     bool flipImage,
     bool isCubeMap)
 {
     // Find file and check validity
-    std::wstring ddsFilePath = Utility::RemoveFileExtension(filePath) + L".dds";
+    std::wstring ddsFilePath = Utility::RemoveFileExtension(srcFilePath);
+    if (isSRGB) ddsFilePath += L"_srgb";
+    if (useBlockCompress) ddsFilePath += L"_bc";
+    if (flipImage) ddsFilePath += L"_flip";
+    ddsFilePath += L".dds";
 
     struct _stat64 ddsFileStat, srcFileStat;
 
-    bool srcFileMissing = _wstat64(filePath.c_str(), &srcFileStat) == -1;
+    bool srcFileMissing = _wstat64(srcFilePath.c_str(), &srcFileStat) == -1;
     bool ddsFileMissing = _wstat64(ddsFilePath.c_str(), &ddsFileStat) == -1;
 
     if (srcFileMissing)
@@ -237,7 +241,7 @@ AssetTextureHandle SceneManager::AddAssetTexture(
     // If dds file does not exist or older than src file
     if (ddsFileMissing || ddsFileStat.st_mtime < srcFileStat.st_mtime)
     {
-        D3DHelper::ConvertToDDS(filePath, isSRGB, useBlockCompress, flipImage);
+        D3DHelper::ConvertToDDS(srcFilePath, ddsFilePath, isSRGB, useBlockCompress, flipImage);
     }
 
     Microsoft::WRL::ComPtr<ID3D12Resource> resource;
