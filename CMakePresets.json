@@ -12,7 +12,11 @@
             "generator": "Ninja Multi-Config",
             "binaryDir": "${sourceDir}/build",
             "cacheVariables": {
-                "CMAKE_CXX_COMPILER": "clang-cl"
+                "CMAKE_CXX_COMPILER": "clang-cl",
+                "ENGINE_DEBUG_LAYER": false,
+                "ENGINE_GPU_BASED_VALIDATION": false,
+                "ENGINE_SHADER_DEBUG": false,
+                "ENGINE_PIX": false
             }
         },
         {
