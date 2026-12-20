@@ -195,9 +195,8 @@ private:
     void MoveToNextFrame();
 
     // SceneManager helpers
-    MaterialHandle CreateMaterial();
     MaterialHandle CreateMaterial(const AssetID& id);
-    MaterialHandle CloneMaterial(MaterialHandle src);
+    MaterialHandle CloneMaterial(MaterialHandle src, const AssetID& id);
 
     DirectionalLightHandle CreateDirectionalLight();
     PointLightHandle CreatePointLight();

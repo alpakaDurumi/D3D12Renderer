@@ -149,13 +149,11 @@ public:
     }
 
     // Material
-    MaterialHandle AddMaterial(DescriptorAllocation&& allocation)
-    {
-        return m_materials.Add(Material(std::move(allocation)));
-    }
-
     MaterialHandle AddMaterial(DescriptorAllocation&& allocation, const AssetID& id)
     {
+        auto it = m_materialRegistry.find(id);
+        assert(it != m_materialRegistry.end());
+
         auto handle = m_materials.Add(Material(std::move(allocation)));
         m_materialRegistry[id] = handle;
         return handle;

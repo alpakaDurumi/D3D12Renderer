@@ -420,12 +420,11 @@ void Renderer::OnDpiChanged(UINT dpi)
 EntityHandle Renderer::SpawnPrimitive(const AssetID& meshId, const std::string& name)
 {
     auto hMesh = m_sceneManager.GetMeshHandle(meshId);
-    auto hTemplateMat = m_sceneManager.GetMaterialHandle("PavingStones150");
-    auto hMat = CloneMaterial(hTemplateMat);
+    auto hDefaultMat = m_sceneManager.GetMaterialHandle("builtin://material/default");
 
     auto hEntity = m_sceneManager.AddEntity(name);
     m_sceneManager.SetMesh(hEntity, hMesh);
-    m_sceneManager.SetMaterial(hEntity, hMat);
+    m_sceneManager.SetMaterial(hEntity, hDefaultMat);
 
     return hEntity;
 }
@@ -872,7 +871,7 @@ void Renderer::LoadAssets()
     pBaseMat->BuildSamplerIndices(m_currentTextureFiltering);
     pBaseMat->SetRenderingPath(RenderingPath::DEFERRED);
 
-    auto hPlaneMat = CloneMaterial(hBaseMat);
+    auto hPlaneMat = CloneMaterial(hBaseMat, "PlaneMat");
     auto* pPlaneMat = m_sceneManager.GetMaterial(hPlaneMat);
     pPlaneMat->SetTextureTileScales(50.0f, 50.0f, 50.0f);
 
@@ -2171,21 +2170,15 @@ void Renderer::MoveToNextFrame()
     m_commandQueue.WaitForFenceValue(m_frameResources[m_frameIndex].GetSignaledFenceValue());
 }
 
-// Allocate Material
-MaterialHandle Renderer::CreateMaterial()
-{
-    return m_sceneManager.AddMaterial(m_descriptorAllocators[D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV].Allocate());
-}
-
 // Allocate & register Material
 MaterialHandle Renderer::CreateMaterial(const AssetID& id)
 {
     return m_sceneManager.AddMaterial(m_descriptorAllocators[D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV].Allocate(), id);
 }
 
-MaterialHandle Renderer::CloneMaterial(MaterialHandle src)
+MaterialHandle Renderer::CloneMaterial(MaterialHandle src, const AssetID& id)
 {
-    auto hDst = CreateMaterial();
+    auto hDst = CreateMaterial(id);
     auto* pSrc = m_sceneManager.GetMaterial(src);
     auto* pDst = m_sceneManager.GetMaterial(hDst);
     pDst->CopyDataFrom(*pSrc);
