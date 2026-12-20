@@ -2,7 +2,6 @@
 
 #include "Renderer.h"
 
-#include <filesystem>
 #include <fstream>
 #include <ratio>
 #include <thread>
@@ -834,7 +833,7 @@ void Renderer::LoadAssets()
         pCommandList,
         std::move(allocations[0]),
         uploadAllocator,
-        L"assets/textures/PavingStones150_4K-PNG_Color.png",
+        m_rootPath / L"textures/PavingStones150_4K-PNG_Color.png",
         true,
         true,
         false,
@@ -844,7 +843,7 @@ void Renderer::LoadAssets()
         pCommandList,
         std::move(allocations[1]),
         uploadAllocator,
-        L"assets/textures/PavingStones150_4K-PNG_NormalDX.png",
+        m_rootPath / L"textures/PavingStones150_4K-PNG_NormalDX.png",
         false,
         true,
         false,
@@ -854,7 +853,7 @@ void Renderer::LoadAssets()
         pCommandList,
         std::move(allocations[2]),
         uploadAllocator,
-        L"assets/textures/PavingStones150_4K-PNG_Displacement.png",
+        m_rootPath / L"textures/PavingStones150_4K-PNG_Displacement.png",
         false,
         true,
         false,

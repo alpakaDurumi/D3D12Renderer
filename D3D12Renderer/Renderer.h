@@ -2,6 +2,7 @@
 
 #include <array>
 #include <chrono>
+#include <filesystem>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -142,6 +143,7 @@ private:
     InputManager m_inputManager;
 
     // Scene control
+    std::filesystem::path m_rootPath = std::filesystem::absolute(L"assets"); // absolute path
     SceneManager m_sceneManager;
     std::unordered_map<MeshHandle, VisibleRange> m_selectedVisibleIndexRange;
 
