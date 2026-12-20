@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cassert>
+#include <filesystem>
 #include <optional>
 #include <queue>
 #include <string>
@@ -303,7 +304,7 @@ public:
         ID3D12GraphicsCommandList7* pCommandList,
         DescriptorAllocation&& srvAllocation,
         TransientUploadAllocator& uploadAllocator,
-        const std::wstring& srcFilePath,
+        const std::filesystem::path& srcFilePath,
         bool isSRGB,
         bool useBlockCompress,
         bool flipImage,

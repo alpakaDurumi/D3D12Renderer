@@ -6,8 +6,6 @@
 
 #include <DirectXTex.h>
 
-#include "Utility.h"
-
 using Microsoft::WRL::ComPtr;
 using namespace DirectX;
 
@@ -464,22 +462,22 @@ UINT CalcSubresourceIndex(
 }
 
 void ConvertToDDS(
-    const std::wstring& srcFilePath,
-    const std::wstring& ddsFilePath,
+    const std::filesystem::path& srcFilePath,
+    const std::filesystem::path& ddsFilePath,
     bool isSRGB,
     bool useBlockCompress,
     bool flipImage)
 {
     bool isHDR = false;
 
-    std::wstring ext = Utility::GetFileExtension(srcFilePath);
+    const std::filesystem::path ext = srcFilePath.extension();
 
     // Load texture based on file extension
     // No exr extension considered yet
     TexMetadata info;
     ScratchImage image;
 
-    if (ext == L"dds")
+    if (ext == L".dds")
     {
         HRESULT hr = LoadFromDDSFile(srcFilePath.c_str(), DDS_FLAGS_NONE, &info, image);
         if (FAILED(hr))
@@ -487,7 +485,7 @@ void ConvertToDDS(
             throw std::runtime_error("Could not load DDS texture.");
         }
     }
-    else if (ext == L"tga")
+    else if (ext == L".tga")
     {
         HRESULT hr = LoadFromTGAFile(srcFilePath.c_str(), &info, image);
         if (FAILED(hr))
@@ -495,7 +493,7 @@ void ConvertToDDS(
             throw std::runtime_error("Could not load TGA texture.");
         }
     }
-    else if (ext == L"hdr")
+    else if (ext == L".hdr")
     {
         isHDR = true;
         HRESULT hr = LoadFromHDRFile(srcFilePath.c_str(), &info, image);

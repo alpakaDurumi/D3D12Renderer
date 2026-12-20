@@ -2,15 +2,11 @@
 
 #include <cstddef>
 #include <functional>
-#include <string>
 
 #include <Windows.h>
 
 namespace Utility
 {
-std::wstring GetFileExtension(const std::wstring& filePath);
-std::wstring RemoveFileExtension(const std::wstring& filePath);
-
 // Boost hash_combine
 template <class T>
 inline void HashCombine(std::size_t& seed, const T& v)

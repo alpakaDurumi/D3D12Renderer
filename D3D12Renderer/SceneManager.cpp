@@ -17,7 +17,6 @@
 #include "DescriptorAllocation.h"
 #include "GeometryData.h"
 #include "TransientUploadAllocator.h"
-#include "Utility.h"
 
 using namespace DirectX;
 
@@ -215,14 +214,15 @@ AssetTextureHandle SceneManager::AddAssetTexture(
     ID3D12GraphicsCommandList7* pCommandList,
     DescriptorAllocation&& srvAllocation,
     TransientUploadAllocator& uploadAllocator,
-    const std::wstring& srcFilePath,
+    const std::filesystem::path& srcFilePath,
     bool isSRGB,
     bool useBlockCompress,
     bool flipImage,
     bool isCubeMap)
 {
     // Find file and check validity
-    std::wstring ddsFilePath = Utility::RemoveFileExtension(srcFilePath);
+    std::filesystem::path ddsFilePath = srcFilePath;
+    ddsFilePath.replace_extension(); // remove the extension
     if (isSRGB) ddsFilePath += L"_srgb";
     if (useBlockCompress) ddsFilePath += L"_bc";
     if (flipImage) ddsFilePath += L"_flip";

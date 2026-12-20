@@ -28,13 +28,13 @@ using namespace DirectX;
 using namespace D3DHelper;
 
 // https://devblogs.microsoft.com/pix/taking-a-capture/
-static std::wstring GetLatestWinPixGpuCapturerPath_Cpp17()
+static std::filesystem::path GetLatestWinPixGpuCapturerPath_Cpp17()
 {
     PWSTR programFilesPath = nullptr;
     SHGetKnownFolderPath(FOLDERID_ProgramFiles, KF_FLAG_DEFAULT, nullptr, &programFilesPath);
 
     std::filesystem::path pixInstallationPath = programFilesPath;
-    pixInstallationPath /= "Microsoft PIX";
+    pixInstallationPath /= L"Microsoft PIX";
 
     CoTaskMemFree(programFilesPath);
 
@@ -160,7 +160,7 @@ void Renderer::SetPix()
 {
     if (GetModuleHandleW(L"WinPixGpuCapturer.dll") == NULL)
     {
-        std::wstring path = GetLatestWinPixGpuCapturerPath_Cpp17();
+        std::filesystem::path path = GetLatestWinPixGpuCapturerPath_Cpp17();
         if (LoadLibraryW(path.c_str()) == NULL)
         {
             DWORD err = GetLastError();
@@ -2046,7 +2046,7 @@ ID3D12PipelineState* Renderer::GetPipelineState(const PSOKey& psoKey)
 
         // Shader stages are selected by demand.
         // VS is essential for rasterization.
-        std::wstring vsCsoName = Utility::RemoveFileExtension(psoKey.vsName) +
+        std::wstring vsCsoName = std::filesystem::path(psoKey.vsName).stem().wstring() +
                                  (passType == PassType::SHADOW_MAP || passType == PassType::SELECTION_MASK ? L"_depth_only" : L"") +
                                  L".cso";
         const std::vector<char>& vsBlob = GetShaderBlobRef(ShaderKey{vsCsoName});
@@ -2055,7 +2055,7 @@ ID3D12PipelineState* Renderer::GetPipelineState(const PSOKey& psoKey)
         // PS is optional. (e.g. Shadow map pass)
         if (!psoKey.psName.empty())
         {
-            std::wstring psCsoName = Utility::RemoveFileExtension(psoKey.psName) + L".cso";
+            std::wstring psCsoName = std::filesystem::path(psoKey.psName).replace_extension(L".cso");
             const std::vector<char>& psBlob = GetShaderBlobRef(ShaderKey{psCsoName});
             psoDesc.PS = {psBlob.data(), psBlob.size()};
         }

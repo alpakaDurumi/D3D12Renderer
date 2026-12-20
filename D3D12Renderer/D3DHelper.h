@@ -1,6 +1,6 @@
 #pragma once
 
-#include <string>
+#include <filesystem>
 #include <vector>
 
 #include <Windows.h>
@@ -68,8 +68,8 @@ UINT CalcSubresourceIndex(
 // flipImage: flips the image vertically. Use it for assets whose UV origin is at the bottom-left
 // (OpenGL convention), since D3D places the UV origin at the top-left
 void ConvertToDDS(
-    const std::wstring& srcFilePath,
-    const std::wstring& ddsFilePath,
+    const std::filesystem::path& srcFilePath,
+    const std::filesystem::path& ddsFilePath,
     bool isSRGB,
     bool useBlockCompress,
     bool flipImage);
