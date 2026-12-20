@@ -187,6 +187,11 @@ public:
         return m_materials.GetDense();
     }
 
+    const std::unordered_map<AssetID, MaterialHandle>& GetMaterialRegistry() const
+    {
+        return m_materialRegistry;
+    }
+
     // Light
     DirectionalLightHandle AddDirectionalLight(
         DescriptorAllocation&& dsvAllocation,

@@ -571,6 +571,69 @@ void EditorUI::BuildImGuiFrame(UINT frameIndex)
             drawTransform("Rotation", [&](Transform& tr) { return tr.GetEulerCache(m_selectionChanged); }, [](Transform& tr, const XMFLOAT3& v) { tr.SetRotation(v); });
             drawTransform("Translation", [](Transform& tr) { return tr.GetTranslation(); }, [](Transform& tr, const XMFLOAT3& v) { tr.SetTranslation(v); });
 
+            // Material slot
+            bool allHaveMesh = true;
+            for (const auto& handle : m_selected)
+            {
+                if (!m_pSceneManager->Get(handle)->meshRenderer.has_value())
+                {
+                    allHaveMesh = false;
+                    break;
+                }
+            }
+
+            if (allHaveMesh)
+            {
+                auto getMaterial = [&](EntityHandle handle) {
+                    return m_pSceneManager->Get(handle)->meshRenderer->material;
+                };
+
+                // Take the first value as representative and check whether the selection is mixed
+                auto it = m_selected.begin();
+                MaterialHandle common = getMaterial(*it);
+                bool mixed = false;
+                for (++it; it != m_selected.end(); ++it)
+                {
+                    if (getMaterial(*it) != common)
+                    {
+                        mixed = true;
+                        break;
+                    }
+                }
+
+                const auto& registry = m_pSceneManager->GetMaterialRegistry();
+
+                // Find the AssetID of the current material
+                const char* preview = mixed ? "Multiple Values" : "(Unregistered)";
+                if (!mixed)
+                {
+                    for (const auto& [id, material] : registry)
+                    {
+                        if (material == common)
+                        {
+                            preview = id.c_str();
+                            break;
+                        }
+                    }
+                }
+
+                if (ImGui::BeginCombo("Material", preview))
+                {
+                    for (const auto& [id, material] : registry)
+                    {
+                        const bool isSelected = !mixed && material == common;
+                        if (ImGui::Selectable(id.c_str(), isSelected))
+                            for (const auto& handle : m_selected)
+                                m_pSceneManager->SetMaterial(handle, material);
+
+                        // Set the initial focus when opening the combo (scrolling + keyboard navigation focus)
+                        if (isSelected)
+                            ImGui::SetItemDefaultFocus();
+                    }
+                    ImGui::EndCombo();
+                }
+            }
+
             // Light component
             bool allHaveLight = true;
             for (const auto& handle : m_selected)
