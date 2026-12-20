@@ -151,8 +151,7 @@ public:
     // Material
     MaterialHandle AddMaterial(DescriptorAllocation&& allocation, const AssetID& id)
     {
-        auto it = m_materialRegistry.find(id);
-        assert(it != m_materialRegistry.end());
+        assert(m_materialRegistry.find(id) == m_materialRegistry.end());
 
         auto handle = m_materials.Add(Material(std::move(allocation)));
         m_materialRegistry[id] = handle;
