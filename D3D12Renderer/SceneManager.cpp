@@ -16,6 +16,7 @@
 #include "D3DHelper.h"
 #include "DescriptorAllocation.h"
 #include "GeometryData.h"
+#include "Path.h"
 #include "TransientUploadAllocator.h"
 
 using namespace DirectX;
@@ -214,12 +215,14 @@ AssetTextureHandle SceneManager::AddAssetTexture(
     ID3D12GraphicsCommandList7* pCommandList,
     DescriptorAllocation&& srvAllocation,
     TransientUploadAllocator& uploadAllocator,
-    const std::filesystem::path& srcFilePath,
+    const std::filesystem::path& relativePath,
     bool isSRGB,
     bool useBlockCompress,
     bool flipImage,
     bool isCubeMap)
 {
+    const std::filesystem::path srcFilePath = Path::GetRootPath() / relativePath;
+
     // Find file and check validity
     std::filesystem::path ddsFilePath = srcFilePath;
     ddsFilePath.replace_extension(); // remove the extension

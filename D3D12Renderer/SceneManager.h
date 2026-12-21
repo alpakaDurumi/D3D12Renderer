@@ -304,7 +304,7 @@ public:
         ID3D12GraphicsCommandList7* pCommandList,
         DescriptorAllocation&& srvAllocation,
         TransientUploadAllocator& uploadAllocator,
-        const std::filesystem::path& srcFilePath,
+        const std::filesystem::path& relativePath,
         bool isSRGB,
         bool useBlockCompress,
         bool flipImage,

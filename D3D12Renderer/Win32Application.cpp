@@ -2,6 +2,8 @@
 
 #include "Win32Application.h"
 
+#include <filesystem>
+
 #include <hidusage.h>
 #include <timeapi.h>
 #include <windowsx.h>
@@ -9,10 +11,12 @@
 #include <imgui_impl_win32.h>
 
 #include "Aliases.h"
+#include "Path.h"
 #include "Renderer.h"
 
 int Win32Application::Run(Renderer* pRenderer, HINSTANCE hInstance, LPWSTR lpCmdLine, int nCmdShow)
 {
+    Path::Init(std::filesystem::absolute(L"assets")); // TODO: get root path from command line argument
     ParseCommandLineArgs(pRenderer, lpCmdLine);
 
     // Register the window class

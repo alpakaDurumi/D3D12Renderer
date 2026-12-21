@@ -165,6 +165,7 @@ add_executable(
     D3D12Renderer/Light.cpp
     D3D12Renderer/Material.cpp
     D3D12Renderer/Mesh.cpp
+    D3D12Renderer/Path.cpp
     D3D12Renderer/Renderer.cpp
     D3D12Renderer/RootSignature.cpp
     D3D12Renderer/SceneHandles.cpp
