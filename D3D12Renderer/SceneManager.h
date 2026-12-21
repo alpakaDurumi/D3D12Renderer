@@ -296,6 +296,7 @@ public:
         DescriptorAllocation&& srvAllocation,
         TransientUploadAllocator& uploadAllocator,
         const std::vector<UINT8>& textureSrc,
+        const AssetID& id,
         UINT width,
         UINT height,
         bool isSRGB);
@@ -402,6 +403,7 @@ private:
     SlotMap<SpotLight> m_spotLights;
 
     SlotMap<AssetTexture> m_assetTextures;
+    std::unordered_map<AssetID, AssetTextureHandle> m_assetTextureRegistry;
 
     SlotMap<Entity> m_entities;
 

@@ -162,10 +162,13 @@ AssetTextureHandle SceneManager::AddAssetTexture(
     DescriptorAllocation&& srvAllocation,
     TransientUploadAllocator& uploadAllocator,
     const std::vector<UINT8>& textureSrc,
+    const AssetID& id,
     UINT width,
     UINT height,
     bool isSRGB)
 {
+    assert(m_assetTextureRegistry.find(id) == m_assetTextureRegistry.end());
+
     const DXGI_FORMAT format = isSRGB ? DXGI_FORMAT_R8G8B8A8_UNORM_SRGB : DXGI_FORMAT_R8G8B8A8_UNORM;
 
     auto resourceDesc = D3DHelper::GetTexture2DDesc(width, height, 1, 1, format);
@@ -208,7 +211,10 @@ AssetTextureHandle SceneManager::AddAssetTexture(
 
     ShaderResourceView srv(m_pDevice, texture.Get(), srvDesc, std::move(srvAllocation));
 
-    return m_assetTextures.Add(AssetTexture{std::move(texture), std::move(srv)});
+    auto handle = m_assetTextures.Add(AssetTexture{std::move(texture), std::move(srv)});
+    m_assetTextureRegistry[id] = handle;
+
+    return handle;
 }
 
 AssetTextureHandle SceneManager::AddAssetTexture(
@@ -221,6 +227,9 @@ AssetTextureHandle SceneManager::AddAssetTexture(
     bool flipImage,
     bool isCubeMap)
 {
+    const AssetID id = relativePath.generic_u8string();
+    assert(m_assetTextureRegistry.find(id) == m_assetTextureRegistry.end());
+
     const std::filesystem::path srcFilePath = Path::GetRootPath() / relativePath;
 
     // Find file and check validity
@@ -352,7 +361,10 @@ AssetTextureHandle SceneManager::AddAssetTexture(
 
     ShaderResourceView srv(m_pDevice, texture.Get(), srvDesc, std::move(srvAllocation));
 
-    return m_assetTextures.Add(AssetTexture{std::move(texture), std::move(srv)});
+    auto handle = m_assetTextures.Add(AssetTexture{std::move(texture), std::move(srv)});
+    m_assetTextureRegistry[id] = handle;
+
+    return handle;
 }
 
 void SceneManager::UpdateWorldTransforms(float alpha)
