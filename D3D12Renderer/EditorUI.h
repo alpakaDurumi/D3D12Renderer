@@ -9,6 +9,7 @@
 #include <d3d12.h>
 
 #include "Camera.h"
+#include "ContentBrowser.h"
 #include "ImGuiDescriptorAllocator.h"
 #include "ImGuiShaderResourceView.h"
 #include "SceneHandles.h"
@@ -83,4 +84,6 @@ private:
     bool m_panning = false;
 
     DirectX::XMINT2 m_mouseDelta = {0, 0};
+
+    ContentBrowser m_contentBrowser;
 };

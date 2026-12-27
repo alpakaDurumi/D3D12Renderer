@@ -152,6 +152,7 @@ add_executable(
     D3D12Renderer/Camera.cpp
     D3D12Renderer/CommandQueue.cpp
     D3D12Renderer/ConstantData.cpp
+    D3D12Renderer/ContentBrowser.cpp
     D3D12Renderer/D3DHelper.cpp
     D3D12Renderer/DescriptorAllocation.cpp
     D3D12Renderer/DescriptorAllocator.cpp

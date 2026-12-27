@@ -15,7 +15,7 @@
 #include <Windows.h>
 #include <d3d12.h>
 
-#include "Aliases.h"
+#include "Asset.h"
 #include "GpuResource.h"
 #include "InstanceData.h"
 #include "Light.h"

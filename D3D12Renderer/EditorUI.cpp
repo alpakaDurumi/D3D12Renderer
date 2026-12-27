@@ -14,6 +14,7 @@
 #include <imgui_impl_win32.h>
 #include <imgui_internal.h>
 
+#include "Asset.h"
 #include "D3DHelper.h"
 #include "Renderer.h"
 #include "RendererConfig.h"
@@ -267,10 +268,14 @@ void EditorUI::BuildImGuiFrame(UINT frameIndex)
         ImGuiID rightId = 0;
         ImGui::DockBuilderSplitNode(centerId, ImGuiDir_Right, 0.20f, &rightId, &centerId);
 
+        ImGuiID bottomId = 0;
+        ImGui::DockBuilderSplitNode(centerId, ImGuiDir_Down, 0.30f, &bottomId, &centerId);
+
         ImGui::DockBuilderDockWindow("Scene", centerId);
         ImGui::DockBuilderDockWindow("Test", leftTopId);
         ImGui::DockBuilderDockWindow("Hierarchy", leftBottomId);
         ImGui::DockBuilderDockWindow("Inspector", rightId);
+        ImGui::DockBuilderDockWindow("Content Browser", bottomId);
 
         ImGui::DockBuilderFinish(dockSpaceId);
 
@@ -693,6 +698,9 @@ void EditorUI::BuildImGuiFrame(UINT frameIndex)
         ImGui::End();
     }
     m_selectionChanged = false;
+
+    // Content Browser window
+    m_contentBrowser.Build();
 }
 
 void EditorUI::PopulateCommandList(ID3D12GraphicsCommandList* pCommandList)

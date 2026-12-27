@@ -15,6 +15,7 @@
 #include <wrl/client.h>
 
 #include "Aliases.h"
+#include "Asset.h"
 #include "CacheKeys.h"
 #include "Camera.h"
 #include "CommandQueue.h"
