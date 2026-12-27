@@ -2,14 +2,21 @@
 
 #include "ContentBrowser.h"
 
+#include <cctype>
+
 #include <imgui.h>
 
 #include "Path.h"
 
 static std::optional<AssetType> GetAssetType(const std::filesystem::path& extension)
 {
-    for (const WCHAR* ext : {L".png", L".jpg", L".tga", L".hdr"})
-        if (_wcsicmp(extension.c_str(), ext) == 0)
+    std::string lower = extension.u8string();
+    std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) {
+        return static_cast<char>(std::tolower(c));
+    });
+
+    for (const char* ext : {".png", ".jpg", ".tga", ".hdr"})
+        if (lower == ext)
             return AssetType::TEXTURE;
 
     return std::nullopt;
