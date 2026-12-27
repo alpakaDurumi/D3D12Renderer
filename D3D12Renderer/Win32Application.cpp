@@ -10,7 +10,6 @@
 
 #include <imgui_impl_win32.h>
 
-#include "Aliases.h"
 #include "Path.h"
 #include "Renderer.h"
 

@@ -5,7 +5,7 @@
 #include <DirectXMath.h>
 #include <Windows.h>
 
-#include "Aliases.h"
+using VKCode = UINT8;
 
 class InputManager
 {
