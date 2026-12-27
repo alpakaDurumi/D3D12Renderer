@@ -28,6 +28,7 @@ The goal of this project is to implement rendering techniques with a modern grap
 - Editor camera (orbit, pan, dolly)
 - Entity picking and multi-selection
 - Runtime creation and removal of entities
+- Content browser for viewing assets
 
 ## Used
 
