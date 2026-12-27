@@ -479,7 +479,7 @@ void EditorUI::BuildImGuiFrame(UINT frameIndex)
 
         for (const auto& entity : m_pSceneManager->GetEntities())
             if (entity.parent.Empty())
-                RenderEntityNode(entity, del, visibleOrder);
+                BuildEntityNode(entity, del, visibleOrder);
 
         ms = ImGui::EndMultiSelect();
         ApplySelectionRequests(ms, visibleOrder);
@@ -751,7 +751,7 @@ void EditorUI::Destroy()
     ImGui::DestroyContext();
 }
 
-void EditorUI::RenderEntityNode(const Entity& entity, bool& del, std::vector<EntityHandle>& visibleOrder)
+void EditorUI::BuildEntityNode(const Entity& entity, bool& del, std::vector<EntityHandle>& visibleOrder)
 {
     bool isSelected = m_selected.find(entity.selfHandle) != m_selected.end();
 
@@ -776,7 +776,7 @@ void EditorUI::RenderEntityNode(const Entity& entity, bool& del, std::vector<Ent
     if (!(flags & ImGuiTreeNodeFlags_NoTreePushOnOpen) && isExpanded)
     {
         for (auto c : entity.children)
-            RenderEntityNode(*m_pSceneManager->Get(c), del, visibleOrder);
+            BuildEntityNode(*m_pSceneManager->Get(c), del, visibleOrder);
         ImGui::TreePop();
     }
 }

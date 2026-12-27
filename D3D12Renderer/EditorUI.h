@@ -49,7 +49,7 @@ public:
     void Destroy();
 
 private:
-    void RenderEntityNode(const Entity& entity, bool& del, std::vector<EntityHandle>& visibleOrder);
+    void BuildEntityNode(const Entity& entity, bool& del, std::vector<EntityHandle>& visibleOrder);
     void ApplySelectionRequests(ImGuiMultiSelectIO* ms, const std::vector<EntityHandle>& visibleOrder);
     void ClearSelection();
     void SelectSingle(EntityHandle handle);
