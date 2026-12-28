@@ -107,6 +107,8 @@ void EditorUI::Init(
     for (UINT i = 0; i < FrameCount; i++)
         m_toneMappedBufferSrvs[i] = ImGuiShaderResourceView(m_imguiDescriptorAllocator.Allocate());
     UpdateToneMappedBuffersSrvs(pDevice, pToneMappedBuffers);
+
+    m_contentBrowser.Init(pDevice, pRenderer, &m_imguiDescriptorAllocator);
 }
 
 // Start the Dear ImGui frame

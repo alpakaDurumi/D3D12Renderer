@@ -2,9 +2,16 @@
 
 #include "ContentBrowser.h"
 
+#include <d3d12.h>
+#include <dxgiformat.h>
+
 #include <imgui.h>
 
+#include "D3DHelper.h"
+#include "ImGuiDescriptorAllocator.h"
+#include "ImGuiShaderResourceView.h"
 #include "Path.h"
+#include "Renderer.h"
 #include "Utility.h"
 
 static std::optional<AssetType> GetAssetType(const std::filesystem::path& extension)
@@ -16,6 +23,13 @@ static std::optional<AssetType> GetAssetType(const std::filesystem::path& extens
             return AssetType::TEXTURE;
 
     return std::nullopt;
+}
+
+void ContentBrowser::Init(ID3D12Device* pDevice, Renderer* pRenderer, ImGuiDescriptorAllocator* pImguiDescriptorAllocator)
+{
+    m_pDevice = pDevice;
+    m_pRenderer = pRenderer;
+    m_pImguiDescriptorAllocator = pImguiDescriptorAllocator;
 }
 
 void ContentBrowser::Refresh()
@@ -74,16 +88,52 @@ void ContentBrowser::Build()
     ImGui::SameLine(0.0f, 0.0f);
 
     ImGui::BeginChild("Assets", ImVec2(0.0f, 0.0f), ImGuiChildFlags_Borders);
+
+    static constexpr float thumbnailSize = 128.0f;
+    const ImVec2 cellSize(thumbnailSize, thumbnailSize + ImGui::GetTextLineHeight());
+
+    const float spacing = ImGui::GetStyle().ItemSpacing.x;
+    const float availWidth = ImGui::GetContentRegionAvail().x;
+    const int columnCount = std::max(1, static_cast<int>((availWidth + spacing) / (cellSize.x + spacing)));
+
+    int index = 0;
     for (const AssetEntry& asset : m_pCurrent->assets)
     {
+        if (index % columnCount != 0) ImGui::SameLine();
+        ++index;
+
         bool isSelected = m_selection && m_selection->id == asset.id;
+        const ImVec2 cellMin = ImGui::GetCursorScreenPos();
+        const ImVec2 cellMax(cellMin.x + cellSize.x, cellMin.y + cellSize.y);
 
         // a.png and a.jpg have the same name, so use id for the ImGui ID
         ImGui::PushID(asset.id.c_str());
-        if (ImGui::Selectable(asset.name.c_str(), isSelected))
+        ImGui::PushStyleVar(ImGuiStyleVar_SelectableTextAlign, ImVec2(0.0f, 1.0f));
+        if (ImGui::Selectable(asset.name.c_str(), isSelected, ImGuiSelectableFlags_None, cellSize))
             m_selection = asset;
+        ImGui::PopStyleVar();
         ImGui::SetItemTooltip("%s", asset.id.c_str());
         ImGui::PopID();
+
+        auto it = m_thumbnailCache.find(asset.id);
+        if (it == m_thumbnailCache.end())
+        {
+            Texture texture = m_pRenderer->CreateThumbnail(asset, thumbnailSize);
+            ImGuiShaderResourceView srv(m_pImguiDescriptorAllocator->Allocate());
+            srv.Init(m_pDevice, texture.Get(), D3DHelper::GetSrvDesc(DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, 1));
+            it = m_thumbnailCache.emplace(asset.id, Thumbnail{std::move(texture), std::move(srv)}).first;
+        }
+
+        if (ID3D12Resource* pResource = it->second.texture.Get())
+        {
+            const D3D12_RESOURCE_DESC desc = pResource->GetDesc();
+            const float width = static_cast<float>(desc.Width);
+            const float height = static_cast<float>(desc.Height);
+            const ImVec2 imageMin(cellMin.x + (thumbnailSize - width) * 0.5f, cellMin.y + (thumbnailSize - height) * 0.5f);
+            const ImVec2 imageMax(imageMin.x + width, imageMin.y + height);
+
+            ImGui::GetWindowDrawList()->AddImage(static_cast<ImTextureID>(it->second.srv.GetGpuHandle().ptr), imageMin, imageMax);
+        }
     }
     ImGui::EndChild();
 

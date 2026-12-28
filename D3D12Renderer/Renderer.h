@@ -88,6 +88,7 @@ public:
     UINT GetVisibleCount() const;
     std::chrono::time_point<std::chrono::steady_clock> GetCurrentTimePoint() const;
     std::chrono::nanoseconds GetDeltaTime() const;
+    Texture CreateThumbnail(const AssetEntry& asset, UINT size);
 
 private:
     // Window

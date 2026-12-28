@@ -12,12 +12,16 @@
 #endif // ENGINE_DEBUG_LAYER
 #include <shlobj.h>
 
+#include <DirectXTex.h>
+
+#include "Asset.h"
 #include "D3DHelper.h"
 #include "DescriptorAllocation.h"
 #include "GeometryGenerator.h"
 #include "Light.h"
 #include "Material.h"
 #include "Mesh.h"
+#include "Path.h"
 #include "SharedConfig.h"
 #include "Transform.h"
 #include "TransientUploadAllocator.h"
@@ -555,6 +559,76 @@ std::chrono::time_point<std::chrono::steady_clock> Renderer::GetCurrentTimePoint
 std::chrono::nanoseconds Renderer::GetDeltaTime() const
 {
     return m_deltaTime;
+}
+
+Texture Renderer::CreateThumbnail(const AssetEntry& asset, UINT size)
+{
+    switch (asset.type)
+    {
+    case AssetType::TEXTURE:
+    {
+        const std::filesystem::path path = Path::GetRootPath() / std::filesystem::u8path(asset.id);
+
+        ScratchImage source;
+        if (FAILED(LoadImageFile(path, source)))
+            return {};
+
+        const Image& image = *source.GetImage(0, 0, 0);
+        const float scale = std::min(1.0f, static_cast<float>(size) / std::max(image.width, image.height));
+        const std::size_t width = std::max<std::size_t>(1, static_cast<std::size_t>(image.width * scale));
+        const std::size_t height = std::max<std::size_t>(1, static_cast<std::size_t>(image.height * scale));
+
+        // HDR images are linear, the others are sRGB
+        const bool isHDR = FormatDataType(image.format) == FORMAT_TYPE_FLOAT;
+        const auto filter = isHDR ? TEX_FILTER_DEFAULT : TEX_FILTER_SRGB_IN;
+
+        ScratchImage resized;
+        if (FAILED(DirectX::Resize(image, width, height, DirectX::TEX_FILTER_DEFAULT, resized)))
+            return {};
+
+        ScratchImage converted;
+        if (FAILED(DirectX::Convert(*resized.GetImage(0, 0, 0), DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, filter, TEX_THRESHOLD_DEFAULT, converted)))
+            return {};
+
+        const DirectX::Image& thumbnail = *converted.GetImage(0, 0, 0);
+
+        TransientUploadAllocator uploadAllocator;
+        uploadAllocator.Init(m_device.Get());
+        auto [pCommandAllocator, pCommandList] = m_commandQueue.GetAvailableCommandList();
+
+        const auto desc = GetTexture2DDesc(static_cast<UINT>(thumbnail.width), static_cast<UINT>(thumbnail.height), 1, 1, thumbnail.format);
+        Texture texture(m_device.Get(), desc, D3D12_BARRIER_LAYOUT_COPY_DEST);
+
+        D3D12_SUBRESOURCE_DATA textureData = {};
+        textureData.pData = thumbnail.pixels;
+        textureData.RowPitch = thumbnail.rowPitch;
+        textureData.SlicePitch = thumbnail.slicePitch;
+
+        UploadTexture(m_device.Get(), pCommandList, uploadAllocator, texture.Get(), {textureData});
+
+        D3D12_TEXTURE_BARRIER barrier = {
+            D3D12_BARRIER_SYNC_COPY,
+            D3D12_BARRIER_SYNC_PIXEL_SHADING,
+            D3D12_BARRIER_ACCESS_COPY_DEST,
+            D3D12_BARRIER_ACCESS_SHADER_RESOURCE,
+            D3D12_BARRIER_LAYOUT_COPY_DEST,
+            D3D12_BARRIER_LAYOUT_SHADER_RESOURCE,
+            texture.Get(),
+            {0xffff'ffff, 0, 0, 0, 0, 0},
+            D3D12_TEXTURE_BARRIER_FLAG_NONE};
+
+        D3D12_BARRIER_GROUP barrierGroups[] = {TextureBarrierGroup(1, &barrier)};
+        pCommandList->Barrier(1, barrierGroups);
+
+        // uploadAllocator is destroyed at the end of this scope, so wait for the copy to finish
+        m_commandQueue.WaitForFenceValue(m_commandQueue.ExecuteCommandLists(pCommandAllocator, pCommandList));
+        return texture;
+    }
+    case AssetType::MATERIAL:
+    {
+        return {};
+    }
+    }
 }
 
 void Renderer::LoadPipeline()
