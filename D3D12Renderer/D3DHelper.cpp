@@ -6,6 +6,8 @@
 
 #include <DirectXTex.h>
 
+#include "TransientUploadAllocator.h"
+#include "UploadAllocation.h"
 #include "Utility.h"
 
 using Microsoft::WRL::ComPtr;
@@ -478,6 +480,25 @@ HRESULT LoadImageFile(const std::filesystem::path& path, ScratchImage& image)
         return LoadFromHDRFile(path.c_str(), nullptr, image);
 
     return LoadFromWICFile(path.c_str(), WIC_FLAGS_IGNORE_SRGB, nullptr, image);
+}
+
+void UploadTexture(
+    ID3D12Device* pDevice,
+    ID3D12GraphicsCommandList* pCommandList,
+    TransientUploadAllocator& uploadAllocator,
+    ID3D12Resource* pResource,
+    std::vector<D3D12_SUBRESOURCE_DATA> subresources)
+{
+    const UINT numSubresources = static_cast<UINT>(subresources.size());
+
+    // Calculate required size for data upload
+    D3D12_RESOURCE_DESC desc = pResource->GetDesc();
+    UINT64 requiredSize = 0;
+    pDevice->GetCopyableFootprints(&desc, 0, numSubresources, 0, nullptr, nullptr, nullptr, &requiredSize);
+
+    auto uploadAllocation = uploadAllocator.Allocate(requiredSize, D3D12_TEXTURE_DATA_PLACEMENT_ALIGNMENT);
+
+    UpdateSubresources(pDevice, pCommandList, pResource, uploadAllocation.pResource, uploadAllocation.offset, uploadAllocation.cpuPtr, 0, numSubresources, subresources.data());
 }
 
 void ConvertToDDS(

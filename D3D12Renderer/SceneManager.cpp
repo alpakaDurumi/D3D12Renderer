@@ -174,19 +174,12 @@ AssetTextureHandle SceneManager::AddAssetTexture(
     auto resourceDesc = D3DHelper::GetTexture2DDesc(width, height, 1, 1, format);
     Texture texture(m_pDevice, resourceDesc, D3D12_BARRIER_LAYOUT_COPY_DEST, nullptr, D3D12_HEAP_TYPE_DEFAULT);
 
-    // Calculate required size for data upload
-    D3D12_RESOURCE_DESC desc = texture.Get()->GetDesc();
-    UINT64 requiredSize = 0;
-    m_pDevice->GetCopyableFootprints(&desc, 0, 1, 0, nullptr, nullptr, nullptr, &requiredSize);
-
-    auto uploadAllocation = uploadAllocator.Allocate(requiredSize, D3D12_TEXTURE_DATA_PLACEMENT_ALIGNMENT);
-
     D3D12_SUBRESOURCE_DATA textureData = {};
     textureData.pData = textureSrc.data();
     textureData.RowPitch = width * 4; // 4 bytes per pixel (RGBA)
     textureData.SlicePitch = textureData.RowPitch * height;
 
-    D3DHelper::UpdateSubresources(m_pDevice, pCommandList, texture.Get(), uploadAllocation.pResource, uploadAllocation.offset, uploadAllocation.cpuPtr, 0, 1, &textureData);
+    D3DHelper::UploadTexture(m_pDevice, pCommandList, uploadAllocator, texture.Get(), {textureData});
 
     D3D12_TEXTURE_BARRIER barrier1 = {
         D3D12_BARRIER_SYNC_COPY,
@@ -204,7 +197,7 @@ AssetTextureHandle SceneManager::AddAssetTexture(
 
     // Describe and create a SRV for the texture.
     D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc = {};
-    srvDesc.Format = desc.Format;
+    srvDesc.Format = texture.Get()->GetDesc().Format;
     srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
     srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
     srvDesc.Texture2D.MipLevels = 1;
@@ -271,9 +264,6 @@ AssetTextureHandle SceneManager::AddAssetTexture(
 
     Texture texture(std::move(resource));
 
-    D3D12_RESOURCE_DESC desc = texture.Get()->GetDesc();
-    UINT numSubresources = static_cast<UINT>(subresources.size());
-
     D3D12_TEXTURE_BARRIER barrier0 = {
         D3D12_BARRIER_SYNC_NONE,
         D3D12_BARRIER_SYNC_COPY,
@@ -288,13 +278,7 @@ AssetTextureHandle SceneManager::AddAssetTexture(
     D3D12_BARRIER_GROUP barrierGroups0[] = {D3DHelper::TextureBarrierGroup(1, &barrier0)};
     pCommandList->Barrier(1, barrierGroups0);
 
-    // Calculate required size for data upload
-    UINT64 requiredSize = 0;
-    m_pDevice->GetCopyableFootprints(&desc, 0, numSubresources, 0, nullptr, nullptr, nullptr, &requiredSize);
-
-    auto uploadAllocation = uploadAllocator.Allocate(requiredSize, D3D12_TEXTURE_DATA_PLACEMENT_ALIGNMENT);
-
-    D3DHelper::UpdateSubresources(m_pDevice, pCommandList, texture.Get(), uploadAllocation.pResource, uploadAllocation.offset, uploadAllocation.cpuPtr, 0, numSubresources, subresources.data());
+    D3DHelper::UploadTexture(m_pDevice, pCommandList, uploadAllocator, texture.Get(), subresources);
 
     D3D12_TEXTURE_BARRIER barrier1 = {
         D3D12_BARRIER_SYNC_COPY,
@@ -311,6 +295,7 @@ AssetTextureHandle SceneManager::AddAssetTexture(
     pCommandList->Barrier(1, barrierGroups1);
 
     // Describe and create a SRV for the texture.
+    D3D12_RESOURCE_DESC desc = texture.Get()->GetDesc();
     D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc = {};
     srvDesc.Format = desc.Format;
     srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;

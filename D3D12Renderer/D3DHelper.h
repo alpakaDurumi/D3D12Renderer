@@ -13,6 +13,8 @@ namespace DirectX
 class ScratchImage;
 }
 
+class TransientUploadAllocator;
+
 namespace D3DHelper
 {
 void ThrowIfFailed(HRESULT hr);
@@ -71,6 +73,12 @@ UINT CalcSubresourceIndex(
     UINT arraySize);
 
 HRESULT LoadImageFile(const std::filesystem::path& path, DirectX::ScratchImage& image);
+void UploadTexture(
+    ID3D12Device* pDevice,
+    ID3D12GraphicsCommandList* pCommandList,
+    TransientUploadAllocator& uploadAllocator,
+    ID3D12Resource* pResource,
+    std::vector<D3D12_SUBRESOURCE_DATA> subresources);
 
 // flipImage: flips the image vertically. Use it for assets whose UV origin is at the bottom-left
 // (OpenGL convention), since D3D places the UV origin at the top-left
