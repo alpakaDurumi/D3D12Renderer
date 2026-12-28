@@ -6,6 +6,8 @@
 
 #include <DirectXTex.h>
 
+#include "Utility.h"
+
 using Microsoft::WRL::ComPtr;
 using namespace DirectX;
 
@@ -461,6 +463,23 @@ UINT CalcSubresourceIndex(
     return mipIndex + arrayIndex * mipLevels + planeIndex * mipLevels * arraySize;
 }
 
+// Load texture based on file extension
+// No exr extension considered yet
+// Ignores SRGB flag in metadata
+HRESULT LoadImageFile(const std::filesystem::path& path, ScratchImage& image)
+{
+    const std::string ext = Utility::ToLower(path.extension().u8string());
+
+    if (ext == ".dds")
+        return LoadFromDDSFile(path.c_str(), DDS_FLAGS_NONE, nullptr, image);
+    if (ext == ".tga")
+        return LoadFromTGAFile(path.c_str(), TGA_FLAGS_IGNORE_SRGB, nullptr, image);
+    if (ext == ".hdr")
+        return LoadFromHDRFile(path.c_str(), nullptr, image);
+
+    return LoadFromWICFile(path.c_str(), WIC_FLAGS_IGNORE_SRGB, nullptr, image);
+}
+
 void ConvertToDDS(
     const std::filesystem::path& srcFilePath,
     const std::filesystem::path& ddsFilePath,
@@ -468,59 +487,16 @@ void ConvertToDDS(
     bool useBlockCompress,
     bool flipImage)
 {
-    bool isHDR = false;
-
-    const std::filesystem::path ext = srcFilePath.extension();
-
-    // Load texture based on file extension
-    // No exr extension considered yet
-    TexMetadata info;
+    // Load image file and get metadata
     ScratchImage image;
+    if (FAILED(LoadImageFile(srcFilePath, image)))
+        throw std::runtime_error("Could not load image file.");
 
-    if (ext == L".dds")
-    {
-        HRESULT hr = LoadFromDDSFile(srcFilePath.c_str(), DDS_FLAGS_NONE, &info, image);
-        if (FAILED(hr))
-        {
-            throw std::runtime_error("Could not load DDS texture.");
-        }
-    }
-    else if (ext == L".tga")
-    {
-        HRESULT hr = LoadFromTGAFile(srcFilePath.c_str(), &info, image);
-        if (FAILED(hr))
-        {
-            throw std::runtime_error("Could not load TGA texture.");
-        }
-    }
-    else if (ext == L".hdr")
-    {
-        isHDR = true;
-        HRESULT hr = LoadFromHDRFile(srcFilePath.c_str(), &info, image);
-        if (FAILED(hr))
-        {
-            throw std::runtime_error("Could not load HDR texture.");
-        }
-    }
-    else
-    {
-        // Ignore the color space metadata in the file. isSRGB decides the format.
-        HRESULT hr = LoadFromWICFile(srcFilePath.c_str(), WIC_FLAGS_IGNORE_SRGB, &info, image);
-        if (FAILED(hr))
-        {
-            throw std::runtime_error("Could not load WIC texture.");
-        }
+    if (isSRGB && !image.OverrideFormat(MakeSRGB(image.GetMetadata().format)))
+        throw std::runtime_error("Could not override the format of the image.");
 
-        if (isSRGB)
-        {
-            // Changes format of loaded data
-            info.format = MakeSRGB(info.format);
-            if (!image.OverrideFormat(info.format))
-            {
-                throw std::runtime_error("Could not override the format of WIC texture.");
-            }
-        }
-    }
+    const auto info = image.GetMetadata();
+    const bool isHDR = FormatDataType(info.format) == FORMAT_TYPE_FLOAT;
 
     // Check resource limits
     if (info.dimension == TEX_DIMENSION_TEXTURE1D)

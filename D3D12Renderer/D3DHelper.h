@@ -8,6 +8,11 @@
 #include <dxgi1_6.h>
 #include <sal.h>
 
+namespace DirectX
+{
+class ScratchImage;
+}
+
 namespace D3DHelper
 {
 void ThrowIfFailed(HRESULT hr);
@@ -64,6 +69,8 @@ UINT CalcSubresourceIndex(
     UINT planeIndex,
     UINT mipLevels,
     UINT arraySize);
+
+HRESULT LoadImageFile(const std::filesystem::path& path, DirectX::ScratchImage& image);
 
 // flipImage: flips the image vertically. Use it for assets whose UV origin is at the bottom-left
 // (OpenGL convention), since D3D places the UV origin at the top-left
