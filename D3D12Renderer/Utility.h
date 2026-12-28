@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <functional>
+#include <string>
 
 #include <Windows.h>
 
@@ -17,4 +18,5 @@ inline void HashCombine(std::size_t& seed, const T& v)
 
 UINT CeilPowerOfTwo(UINT x);
 std::size_t Align(std::size_t value, std::size_t alignment);
+std::string ToLower(std::string str);
 } // namespace Utility

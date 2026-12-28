@@ -2,18 +2,14 @@
 
 #include "ContentBrowser.h"
 
-#include <cctype>
-
 #include <imgui.h>
 
 #include "Path.h"
+#include "Utility.h"
 
 static std::optional<AssetType> GetAssetType(const std::filesystem::path& extension)
 {
-    std::string lower = extension.u8string();
-    std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) {
-        return static_cast<char>(std::tolower(c));
-    });
+    const auto lower = Utility::ToLower(extension.u8string());
 
     for (const char* ext : {".png", ".jpg", ".tga", ".hdr"})
         if (lower == ext)
