@@ -4,6 +4,8 @@
 
 #include "SceneManager.h"
 
+using namespace DirectX;
+
 Material::Material(DescriptorAllocation&& allocation)
     : m_cbv(std::move(allocation))
 {
@@ -12,6 +14,11 @@ Material::Material(DescriptorAllocation&& allocation)
     SetTexture(TextureSlot::ALBEDO, "builtin://texture/white");
     SetTexture(TextureSlot::NORMALMAP, "builtin://texture/flat_normal");
     SetTexture(TextureSlot::HEIGHTMAP, "builtin://texture/black");
+
+    m_constantData.SetAmbient(XMFLOAT4(0.2f, 0.2f, 0.2f, 1.0f));
+    m_constantData.SetSpecular(XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f));
+    m_constantData.shininess = 1.0f;
+    m_renderingPath = RenderingPath::DEFERRED;
 }
 
 void Material::SetAmbient(DirectX::XMFLOAT4 ambient)

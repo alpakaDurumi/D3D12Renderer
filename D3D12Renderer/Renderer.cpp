@@ -894,11 +894,7 @@ void Renderer::LoadAssets()
 
         auto hDefaultMat = CreateMaterial("builtin://material/default");
         auto* pDefaultMat = m_sceneManager.GetMaterial(hDefaultMat);
-        pDefaultMat->SetAmbient(XMFLOAT4(0.2f, 0.2f, 0.2f, 1.0f));
-        pDefaultMat->SetSpecular(XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f));
-        pDefaultMat->SetShininess(1.0f);
         pDefaultMat->BuildSamplerIndices(m_currentTextureFiltering);
-        pDefaultMat->SetRenderingPath(RenderingPath::DEFERRED);
     }
 
     auto allocations = m_descriptorAllocators[D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV].Allocate(3).Split();
