@@ -160,7 +160,6 @@ add_executable(
     D3D12Renderer/DynamicDescriptorHeap.cpp
     D3D12Renderer/EditorUI.cpp
     D3D12Renderer/FrameResource.cpp
-    D3D12Renderer/GpuResource.cpp
     D3D12Renderer/ImGuiDescriptorAllocation.cpp
     D3D12Renderer/ImGuiDescriptorAllocator.cpp
     D3D12Renderer/Light.cpp

@@ -124,15 +124,16 @@ void ContentBrowser::Build()
             it = m_thumbnailCache.emplace(asset.id, Thumbnail{std::move(texture), std::move(srv)}).first;
         }
 
-        if (ID3D12Resource* pResource = it->second.texture.Get())
+        const auto& thumbnail = it->second;
+        if (thumbnail.texture.IsValid())
         {
-            const D3D12_RESOURCE_DESC desc = pResource->GetDesc();
+            const D3D12_RESOURCE_DESC desc = thumbnail.texture.Get()->GetDesc();
             const float width = static_cast<float>(desc.Width);
             const float height = static_cast<float>(desc.Height);
             const ImVec2 imageMin(cellMin.x + (thumbnailSize - width) * 0.5f, cellMin.y + (thumbnailSize - height) * 0.5f);
             const ImVec2 imageMax(imageMin.x + width, imageMin.y + height);
 
-            ImGui::GetWindowDrawList()->AddImage(static_cast<ImTextureID>(it->second.srv.GetGpuHandle().ptr), imageMin, imageMax);
+            ImGui::GetWindowDrawList()->AddImage(static_cast<ImTextureID>(thumbnail.srv.GetGpuHandle().ptr), imageMin, imageMax);
         }
     }
     ImGui::EndChild();
