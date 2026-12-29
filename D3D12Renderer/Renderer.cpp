@@ -883,13 +883,13 @@ void Renderer::LoadAssets()
     {
         auto allocations = m_descriptorAllocators[D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV].Allocate(3).Split();
 
-        // index 0: white albedo
+        // white albedo
         m_sceneManager.AddAssetTexture(pCommandList, std::move(allocations[0]), uploadAllocator, {255, 255, 255, 255}, "builtin://texture/white", 1, 1, true);
 
-        // index 1: flat normal  (128, 128, 255) in linear space
+        // flat normal  (128, 128, 255) in linear space
         m_sceneManager.AddAssetTexture(pCommandList, std::move(allocations[1]), uploadAllocator, {128, 128, 255, 255}, "builtin://texture/flat_normal", 1, 1, false);
 
-        // index 2: black height
+        // black height
         m_sceneManager.AddAssetTexture(pCommandList, std::move(allocations[2]), uploadAllocator, {0, 0, 0, 255}, "builtin://texture/black", 1, 1, false);
 
         auto hDefaultMat = CreateMaterial("builtin://material/default");
@@ -897,7 +897,6 @@ void Renderer::LoadAssets()
         pDefaultMat->SetAmbient(XMFLOAT4(0.2f, 0.2f, 0.2f, 1.0f));
         pDefaultMat->SetSpecular(XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f));
         pDefaultMat->SetShininess(1.0f);
-        pDefaultMat->SetTextureIndices(0, 1, 2); // default textures
         pDefaultMat->BuildSamplerIndices(m_currentTextureFiltering);
         pDefaultMat->SetRenderingPath(RenderingPath::DEFERRED);
     }
@@ -940,7 +939,9 @@ void Renderer::LoadAssets()
     pBaseMat->SetAmbient(XMFLOAT4(0.2f, 0.2f, 0.2f, 1.0f));
     pBaseMat->SetSpecular(XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f));
     pBaseMat->SetShininess(10.0f);
-    pBaseMat->SetTextureIndices(3, 4, 5);
+    pBaseMat->SetTexture(TextureSlot::ALBEDO, "textures/PavingStones150_4K-PNG_Color.png");
+    pBaseMat->SetTexture(TextureSlot::NORMALMAP, "textures/PavingStones150_4K-PNG_NormalDX.png");
+    pBaseMat->SetTexture(TextureSlot::HEIGHTMAP, "textures/PavingStones150_4K-PNG_Displacement.png");
     pBaseMat->SetTextureAddressingModes(TextureAddressingMode::WRAP, TextureAddressingMode::WRAP, TextureAddressingMode::WRAP);
     pBaseMat->BuildSamplerIndices(m_currentTextureFiltering);
     pBaseMat->SetRenderingPath(RenderingPath::DEFERRED);
@@ -1454,6 +1455,7 @@ void Renderer::UpdateConstantBuffers()
 
     for (auto& mat : m_sceneManager.GetMaterials())
     {
+        mat.UpdateTextureIndices(m_sceneManager);
         auto alloc = frameResource.PushConstantData(mat.GetConstantDataPtr(), sizeof(MaterialConstantData));
         mat.InitCbv(m_device.Get(), alloc.gpuPtr);
     }

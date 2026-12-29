@@ -2,10 +2,16 @@
 
 #include "Material.h"
 
+#include "SceneManager.h"
+
 Material::Material(DescriptorAllocation&& allocation)
     : m_cbv(std::move(allocation))
 {
     m_textureAddressingModes.fill(TextureAddressingMode::WRAP);
+
+    SetTexture(TextureSlot::ALBEDO, "builtin://texture/white");
+    SetTexture(TextureSlot::NORMALMAP, "builtin://texture/flat_normal");
+    SetTexture(TextureSlot::HEIGHTMAP, "builtin://texture/black");
 }
 
 void Material::SetAmbient(DirectX::XMFLOAT4 ambient)
@@ -23,16 +29,10 @@ void Material::SetShininess(float shininess)
     m_constantData.shininess = shininess;
 }
 
-void Material::SetTextureIndex(TextureSlot textureSlot, UINT index)
+void Material::SetTexture(TextureSlot slot, const AssetID& id)
 {
-    m_constantData.textureIndices[static_cast<UINT>(textureSlot)] = index;
-}
-
-void Material::SetTextureIndices(UINT albedoIdx, UINT normalMapIdx, UINT heightMapIdx)
-{
-    SetTextureIndex(TextureSlot::ALBEDO, albedoIdx);
-    SetTextureIndex(TextureSlot::NORMALMAP, normalMapIdx);
-    SetTextureIndex(TextureSlot::HEIGHTMAP, heightMapIdx);
+    m_textures[static_cast<UINT>(slot)] = id;
+    m_textureChanged = true;
 }
 
 void Material::SetTextureAddressingMode(TextureSlot textureSlot, TextureAddressingMode addressingMode)
@@ -53,6 +53,12 @@ void Material::BuildSamplerIndices(TextureFiltering filtering)
     {
         m_constantData.samplerIndices[i] = CalcSamplerIndex(filtering, m_textureAddressingModes[i]);
     }
+}
+
+void Material::UpdateTextureIndices(const SceneManager& sceneManager)
+{
+    if (m_textureChanged)
+        BuildTextureIndices(sceneManager);
 }
 
 void Material::SetTextureTileScale(TextureSlot textureSlot, float tileScale)
@@ -85,8 +91,10 @@ void Material::InitCbv(ID3D12Device* pDevice, D3D12_GPU_VIRTUAL_ADDRESS gpuPtr)
 void Material::CopyDataFrom(const Material& src)
 {
     m_constantData = src.m_constantData;
+    m_textures = src.m_textures;
     m_textureAddressingModes = src.m_textureAddressingModes;
     m_renderingPath = src.m_renderingPath;
+    m_textureChanged = true;
 }
 
 RenderingPath Material::GetRenderingPath() const
@@ -97,4 +105,11 @@ RenderingPath Material::GetRenderingPath() const
 void Material::SetRenderingPath(RenderingPath path)
 {
     m_renderingPath = path;
+}
+
+void Material::BuildTextureIndices(const SceneManager& sceneManager)
+{
+    for (UINT i = 0; i < static_cast<UINT>(TextureSlot::NUM_TEXTURE_SLOTS); ++i)
+        m_constantData.textureIndices[i] = sceneManager.GetAssetTextureIndex(m_textures[i]);
+    m_textureChanged = false;
 }

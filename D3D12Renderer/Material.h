@@ -7,6 +7,7 @@
 #include <Windows.h>
 #include <d3d12.h>
 
+#include "Asset.h"
 #include "ConstantData.h"
 #include "RendererConfig.h"
 #include "View.h"
@@ -27,6 +28,7 @@ enum class RenderingPath
 };
 
 class DescriptorAllocation;
+class SceneManager;
 
 class Material
 {
@@ -37,13 +39,13 @@ public:
     void SetSpecular(DirectX::XMFLOAT4 specular);
     void SetShininess(float shininess);
 
-    void SetTextureIndex(TextureSlot textureSlot, UINT index);
-    void SetTextureIndices(UINT albedoIdx, UINT normalMapIdx, UINT heightMapIdx);
-
+    void SetTexture(TextureSlot slot, const AssetID& id);
     void SetTextureAddressingMode(TextureSlot textureSlot, TextureAddressingMode addressingMode);
     void SetTextureAddressingModes(TextureAddressingMode albedoAddressingMode, TextureAddressingMode normalMapAddressingMode, TextureAddressingMode heightMapAddressingMode);
 
     void BuildSamplerIndices(TextureFiltering filtering);
+
+    void UpdateTextureIndices(const SceneManager& sceneManager);
 
     void SetTextureTileScale(TextureSlot textureSlot, float tileScale);
     void SetTextureTileScales(float albedo, float normal, float height);
@@ -61,10 +63,15 @@ public:
     void SetRenderingPath(RenderingPath path);
 
 private:
+    void BuildTextureIndices(const SceneManager& sceneManager);
+
     MaterialConstantData m_constantData;
     ConstantBufferView m_cbv;
 
+    std::array<AssetID, static_cast<std::size_t>(TextureSlot::NUM_TEXTURE_SLOTS)> m_textures;
     std::array<TextureAddressingMode, static_cast<std::size_t>(TextureSlot::NUM_TEXTURE_SLOTS)> m_textureAddressingModes;
+
+    bool m_textureChanged = false;
 
     RenderingPath m_renderingPath;
 };

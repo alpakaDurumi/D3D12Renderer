@@ -311,6 +311,14 @@ public:
         bool flipImage,
         bool isCubeMap);
 
+    UINT GetAssetTextureIndex(const AssetID& id) const
+    {
+        auto it = m_assetTextureRegistry.find(id);
+        assert(it != m_assetTextureRegistry.end());
+
+        return m_assetTextures.GetDenseIndex(it->second);
+    }
+
     const std::vector<AssetTexture>& GetAssetTextures() const
     {
         return m_assetTextures.GetDense();
