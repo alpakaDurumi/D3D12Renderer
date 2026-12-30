@@ -23,7 +23,7 @@ struct MaterialConstants
     float3 materialSpecular;
     float shininess;
     uint4 textureIndices;
-    uint4 samplerIndices;
+    uint4 textureAddressingModes;
     float4 textureTileScales;
 };
 
@@ -42,10 +42,10 @@ SurfaceData CalcSurfaceData(MeshPSInput input, float3 cameraPos)
     uint normalMapIdx = textureIndices[1];
     uint heightMapIdx = textureIndices[2];
 
-    uint4 samplerIndices = material.samplerIndices;
-    uint albedoSamplerIdx = samplerIndices[0];
-    uint normalMapSamplerIdx = samplerIndices[1];
-    uint heightMapSamplerIdx = samplerIndices[2];
+    uint4 textureAddressingModes = material.textureAddressingModes;
+    uint albedoSamplerIdx = textureAddressingModes[0];
+    uint normalMapSamplerIdx = textureAddressingModes[1];
+    uint heightMapSamplerIdx = textureAddressingModes[2];
 
     float4 textureTileScales = material.textureTileScales;
     float albedoScale = textureTileScales[0];

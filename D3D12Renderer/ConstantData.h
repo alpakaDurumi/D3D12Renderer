@@ -62,7 +62,7 @@ struct MaterialConstantData : public ConstantData<MaterialConstantData>
     DirectX::XMFLOAT3 materialSpecular;
     float shininess;
     UINT textureIndices[4];
-    UINT samplerIndices[4];
+    UINT textureAddressingModes[4];
     float textureTileScales[4] = {1.0f, 1.0f, 1.0f, 1.0f};
     float padding1[44];
 

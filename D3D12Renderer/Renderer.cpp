@@ -540,10 +540,6 @@ void Renderer::SetFpsCap(std::string fps)
 void Renderer::SetTextureFiltering(TextureFiltering filtering)
 {
     m_currentTextureFiltering = filtering;
-    for (auto& material : m_sceneManager.GetMaterials())
-    {
-        material.BuildSamplerIndices(m_currentTextureFiltering);
-    }
 }
 
 UINT Renderer::GetVisibleCount() const
@@ -878,8 +874,7 @@ void Renderer::LoadAssets()
         }
     }
 
-    // Allocate textures
-    // Default textures
+    // Create default textures and material
     {
         auto allocations = m_descriptorAllocators[D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV].Allocate(3).Split();
 
@@ -892,9 +887,7 @@ void Renderer::LoadAssets()
         // black height
         m_sceneManager.AddAssetTexture(pCommandList, std::move(allocations[2]), uploadAllocator, {0, 0, 0, 255}, "builtin://texture/black", 1, 1, false);
 
-        auto hDefaultMat = CreateMaterial("builtin://material/default");
-        auto* pDefaultMat = m_sceneManager.GetMaterial(hDefaultMat);
-        pDefaultMat->BuildSamplerIndices(m_currentTextureFiltering);
+        CreateMaterial("builtin://material/default");
     }
 
     auto allocations = m_descriptorAllocators[D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV].Allocate(3).Split();
@@ -939,7 +932,6 @@ void Renderer::LoadAssets()
     pBaseMat->SetTexture(TextureSlot::NORMALMAP, "textures/PavingStones150_4K-PNG_NormalDX.png");
     pBaseMat->SetTexture(TextureSlot::HEIGHTMAP, "textures/PavingStones150_4K-PNG_Displacement.png");
     pBaseMat->SetTextureAddressingModes(TextureAddressingMode::WRAP, TextureAddressingMode::WRAP, TextureAddressingMode::WRAP);
-    pBaseMat->BuildSamplerIndices(m_currentTextureFiltering);
     pBaseMat->SetRenderingPath(RenderingPath::DEFERRED);
 
     auto hPlaneMat = CloneMaterial(hBaseMat, "PlaneMat");
@@ -1184,9 +1176,11 @@ void Renderer::CreateRootSignature()
     m_rootSignature[11].InitAsRange(3, 0, 8, D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, D3D12_DESCRIPTOR_RANGE_FLAG_DATA_VOLATILE);
 
     // Descriptor table for samplers
+    // The sampler heap is ordered as [filtering][addressing mode], and the table covers the addressing modes of one filtering.
+    // BindDescriptorTables sets the table start by the current filtering, so shaders index g_samplers by addressing mode only.
     m_rootSignature[12].InitAsTable(1, D3D12_SHADER_VISIBILITY_PIXEL);
     m_rootSignature[12].InitAsRange(0, 0, 0, D3D12_DESCRIPTOR_RANGE_TYPE_SAMPLER,
-                                    static_cast<UINT>(TextureFiltering::NUM_TEXTURE_FILTERINGS) * static_cast<UINT>(TextureAddressingMode::NUM_TEXTURE_ADDRESSING_MODES),
+                                    static_cast<UINT>(TextureAddressingMode::NUM_TEXTURE_ADDRESSING_MODES),
                                     D3D12_DESCRIPTOR_RANGE_FLAG_NONE);
 
     // Static samplers
@@ -1955,7 +1949,10 @@ void Renderer::BindDescriptorTables(ID3D12GraphicsCommandList* pCommandList)
     }
 
     m_dynamicDescriptorHeapForCbvSrvUav.CommitStagedDescriptorsForDraw(pCommandList);
-    pCommandList->SetGraphicsRootDescriptorTable(12, m_samplerDescriptorHeap->GetGPUDescriptorHandleForHeapStart()); // Root parameter 12
+
+    UINT samplerHeapOffset = static_cast<UINT>(m_currentTextureFiltering) * static_cast<UINT>(TextureAddressingMode::NUM_TEXTURE_ADDRESSING_MODES);
+    UINT samplerIncrementSize = m_device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER);
+    pCommandList->SetGraphicsRootDescriptorTable(12, GetGpuDescriptorHandle(m_samplerDescriptorHeap->GetGPUDescriptorHandleForHeapStart(), samplerHeapOffset, samplerIncrementSize)); // Root parameter 12
 }
 
 void Renderer::ApplyPassBarriers(PassType passType, BarrierTiming timing, ID3D12GraphicsCommandList7* pCommandList)

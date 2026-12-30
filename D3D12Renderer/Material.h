@@ -43,8 +43,6 @@ public:
     void SetTextureAddressingMode(TextureSlot textureSlot, TextureAddressingMode addressingMode);
     void SetTextureAddressingModes(TextureAddressingMode albedoAddressingMode, TextureAddressingMode normalMapAddressingMode, TextureAddressingMode heightMapAddressingMode);
 
-    void BuildSamplerIndices(TextureFiltering filtering);
-
     void UpdateTextureIndices(const SceneManager& sceneManager);
 
     void SetTextureTileScale(TextureSlot textureSlot, float tileScale);
@@ -69,8 +67,6 @@ private:
     ConstantBufferView m_cbv;
 
     std::array<AssetID, static_cast<std::size_t>(TextureSlot::NUM_TEXTURE_SLOTS)> m_textures;
-    std::array<TextureAddressingMode, static_cast<std::size_t>(TextureSlot::NUM_TEXTURE_SLOTS)> m_textureAddressingModes;
-
     bool m_textureChanged = false;
 
     RenderingPath m_renderingPath;

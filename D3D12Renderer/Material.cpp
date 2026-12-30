@@ -9,11 +9,11 @@ using namespace DirectX;
 Material::Material(DescriptorAllocation&& allocation)
     : m_cbv(std::move(allocation))
 {
-    m_textureAddressingModes.fill(TextureAddressingMode::WRAP);
-
     SetTexture(TextureSlot::ALBEDO, "builtin://texture/white");
     SetTexture(TextureSlot::NORMALMAP, "builtin://texture/flat_normal");
     SetTexture(TextureSlot::HEIGHTMAP, "builtin://texture/black");
+
+    SetTextureAddressingModes(TextureAddressingMode::WRAP, TextureAddressingMode::WRAP, TextureAddressingMode::WRAP);
 
     m_constantData.SetAmbient(XMFLOAT4(0.2f, 0.2f, 0.2f, 1.0f));
     m_constantData.SetSpecular(XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f));
@@ -44,7 +44,7 @@ void Material::SetTexture(TextureSlot slot, const AssetID& id)
 
 void Material::SetTextureAddressingMode(TextureSlot textureSlot, TextureAddressingMode addressingMode)
 {
-    m_textureAddressingModes[static_cast<UINT>(textureSlot)] = addressingMode;
+    m_constantData.textureAddressingModes[static_cast<UINT>(textureSlot)] = static_cast<UINT>(addressingMode);
 }
 
 void Material::SetTextureAddressingModes(TextureAddressingMode albedoAddressingMode, TextureAddressingMode normalMapAddressingMode, TextureAddressingMode heightMapAddressingMode)
@@ -52,14 +52,6 @@ void Material::SetTextureAddressingModes(TextureAddressingMode albedoAddressingM
     SetTextureAddressingMode(TextureSlot::ALBEDO, albedoAddressingMode);
     SetTextureAddressingMode(TextureSlot::NORMALMAP, normalMapAddressingMode);
     SetTextureAddressingMode(TextureSlot::HEIGHTMAP, heightMapAddressingMode);
-}
-
-void Material::BuildSamplerIndices(TextureFiltering filtering)
-{
-    for (UINT i = 0; i < static_cast<UINT>(TextureSlot::NUM_TEXTURE_SLOTS); ++i)
-    {
-        m_constantData.samplerIndices[i] = CalcSamplerIndex(filtering, m_textureAddressingModes[i]);
-    }
 }
 
 void Material::UpdateTextureIndices(const SceneManager& sceneManager)
@@ -99,9 +91,8 @@ void Material::CopyDataFrom(const Material& src)
 {
     m_constantData = src.m_constantData;
     m_textures = src.m_textures;
-    m_textureAddressingModes = src.m_textureAddressingModes;
-    m_renderingPath = src.m_renderingPath;
     m_textureChanged = true;
+    m_renderingPath = src.m_renderingPath;
 }
 
 RenderingPath Material::GetRenderingPath() const
