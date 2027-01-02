@@ -11,7 +11,7 @@ Material::Material(DescriptorAllocation&& allocation)
 {
     SetTexture(TextureSlot::ALBEDO, "builtin://texture/white");
     SetTexture(TextureSlot::NORMALMAP, "builtin://texture/flat_normal");
-    SetTexture(TextureSlot::HEIGHTMAP, "builtin://texture/black");
+    SetTexture(TextureSlot::HEIGHTMAP, "builtin://texture/white");
 
     SetTextureAddressingModes(TextureAddressingMode::WRAP, TextureAddressingMode::WRAP, TextureAddressingMode::WRAP);
 

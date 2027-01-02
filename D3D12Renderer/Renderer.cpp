@@ -876,16 +876,13 @@ void Renderer::LoadAssets()
 
     // Create default textures and material
     {
-        auto allocations = m_descriptorAllocators[D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV].Allocate(3).Split();
+        auto allocations = m_descriptorAllocators[D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV].Allocate(2).Split();
 
-        // white albedo
-        m_sceneManager.AddAssetTexture(pCommandList, std::move(allocations[0]), uploadAllocator, {255, 255, 255, 255}, "builtin://texture/white", 1, 1, true);
+        // white
+        m_sceneManager.AddAssetTexture(pCommandList, std::move(allocations[0]), uploadAllocator, {255, 255, 255, 255}, "builtin://texture/white", 1, 1, false);
 
         // flat normal  (128, 128, 255) in linear space
         m_sceneManager.AddAssetTexture(pCommandList, std::move(allocations[1]), uploadAllocator, {128, 128, 255, 255}, "builtin://texture/flat_normal", 1, 1, false);
-
-        // black height
-        m_sceneManager.AddAssetTexture(pCommandList, std::move(allocations[2]), uploadAllocator, {0, 0, 0, 255}, "builtin://texture/black", 1, 1, false);
 
         CreateMaterial("builtin://material/default");
     }
