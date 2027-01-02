@@ -10,18 +10,17 @@ SamplerState g_samplers[] : register(s0, space0);
 
 struct SurfaceData
 {
-    float4 albedo;
-    float4 ambient;
-    float4 specular;
+    float3 baseColor;
+    float metallic;
     float3 normalWorld;
-    float shininess;
+    float roughness;
 };
 
 struct MaterialConstants
 {
-    float3 materialAmbient;
-    float3 materialSpecular;
-    float shininess;
+    float3 baseColorFactor;
+    float metallicFactor;
+    float roughnessFactor;
     uint4 textureIndices;
     uint4 textureAddressingModes;
     float4 textureTileScales;
@@ -38,26 +37,31 @@ SurfaceData CalcSurfaceData(MeshPSInput input, float3 cameraPos)
     MaterialConstants material = MaterialConstantBuffers[NonUniformResourceIndex(materialIdx)];
 
     uint4 textureIndices = material.textureIndices;
-    uint albedoIdx = textureIndices[0];
+    uint baseColorIdx = textureIndices[0];
     uint normalMapIdx = textureIndices[1];
-    uint heightMapIdx = textureIndices[2];
+    uint metallicRoughnessIdx = textureIndices[2];
+    uint heightMapIdx = textureIndices[3];
 
     uint4 textureAddressingModes = material.textureAddressingModes;
-    uint albedoSamplerIdx = textureAddressingModes[0];
+    uint baseColorSamplerIdx = textureAddressingModes[0];
     uint normalMapSamplerIdx = textureAddressingModes[1];
-    uint heightMapSamplerIdx = textureAddressingModes[2];
+    uint metallicRoughnessSamplerIdx = textureAddressingModes[2];
+    uint heightMapSamplerIdx = textureAddressingModes[3];
 
     float4 textureTileScales = material.textureTileScales;
-    float albedoScale = textureTileScales[0];
+    float baseColorScale = textureTileScales[0];
     float normalMapScale = textureTileScales[1];
-    float heightMapScale = textureTileScales[2];
+    float metallicRoughnessScale = textureTileScales[2];
+    float heightMapScale = textureTileScales[3];
 
-    Texture2D albedo = g_textures[NonUniformResourceIndex(albedoIdx)];
+    Texture2D baseColor = g_textures[NonUniformResourceIndex(baseColorIdx)];
     Texture2D normalMap = g_textures[NonUniformResourceIndex(normalMapIdx)];
+    Texture2D metallicRoughness = g_textures[NonUniformResourceIndex(metallicRoughnessIdx)];
     Texture2D heightMap = g_textures[NonUniformResourceIndex(heightMapIdx)];
 
-    SamplerState albedoSampler = g_samplers[NonUniformResourceIndex(albedoSamplerIdx)];
+    SamplerState baseColorSampler = g_samplers[NonUniformResourceIndex(baseColorSamplerIdx)];
     SamplerState normalMapSampler = g_samplers[NonUniformResourceIndex(normalMapSamplerIdx)];
+    SamplerState metallicRoughnessSampler = g_samplers[NonUniformResourceIndex(metallicRoughnessSamplerIdx)];
     SamplerState heightMapSampler = g_samplers[NonUniformResourceIndex(heightMapSamplerIdx)];
 
     // Set up TBN matrix
@@ -81,19 +85,20 @@ SurfaceData CalcSurfaceData(MeshPSInput input, float3 cameraPos)
         dot(toCameraWorld, cross(T, B))));
 
     float2 texCoord = ParallaxMapping(input.texCoord * heightMapScale, toCameraTangent, heightMap, heightMapSampler);
-    float2 albedoTexCoord = texCoord * albedoScale / heightMapScale;
+    float2 baseColorTexCoord = texCoord * baseColorScale / heightMapScale;
     float2 normalMapTexCoord = texCoord * normalMapScale / heightMapScale;
+    float2 metallicRoughnessTexCoord = texCoord * metallicRoughnessScale / heightMapScale;
 
     // Sample textures
-    float3 texColor = albedo.Sample(albedoSampler, albedoTexCoord).rgb;
+    float3 texColor = baseColor.Sample(baseColorSampler, baseColorTexCoord).rgb;
     float3 normal = normalMap.Sample(normalMapSampler, normalMapTexCoord).rgb * 2.0f - 1.0f;
     float3 normalWorld = normalize(mul(normal, TBN));
+    float3 orm = metallicRoughness.Sample(metallicRoughnessSampler, metallicRoughnessTexCoord).rgb;     // TODO: use Ambient Occlusion for R channel
 
-    data.albedo = float4(texColor, 1.0f);
-    data.ambient = float4(material.materialAmbient, 1.0f);
-    data.specular = float4(material.materialSpecular, 1.0f);
+    data.baseColor = texColor * material.baseColorFactor;
+    data.metallic = orm.b * material.metallicFactor;
     data.normalWorld = normalWorld;
-    data.shininess = material.shininess;
+    data.roughness = orm.g * material.roughnessFactor;
 
     return data;
 }

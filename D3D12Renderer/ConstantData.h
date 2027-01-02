@@ -47,7 +47,8 @@ struct LightConstantData : public ConstantData<LightConstantData>
     DirectX::XMFLOAT4X4 viewProjection[MAX_CASCADES];
     UINT type;
     UINT idxInArray;
-    float lightIntensity = 1.0f;
+    // Cancels the 1/PI in DiffuseBRDF. A white diffuse surface facing the light gets a radiance of about 1.
+    float lightIntensity = DirectX::XM_PI;
     float padding[49];
 
     void XM_CALLCONV SetPos(DirectX::FXMVECTOR pos);
@@ -57,17 +58,14 @@ struct LightConstantData : public ConstantData<LightConstantData>
 
 struct MaterialConstantData : public ConstantData<MaterialConstantData>
 {
-    DirectX::XMFLOAT3 materialAmbient;
-    float padding0;
-    DirectX::XMFLOAT3 materialSpecular;
-    float shininess;
+    DirectX::XMFLOAT3 baseColorFactor = {1.0f, 1.0f, 1.0f};
+    float metallicFactor = 0.0f;
+    float roughnessFactor = 0.5f;
+    float padding0[3];
     UINT textureIndices[4];
     UINT textureAddressingModes[4];
     float textureTileScales[4] = {1.0f, 1.0f, 1.0f, 1.0f};
     float padding1[44];
-
-    void SetAmbient(DirectX::XMFLOAT4 ambient);
-    void SetSpecular(DirectX::XMFLOAT4 specular);
 };
 
 struct ShadowConstantData : public ConstantData<ShadowConstantData>

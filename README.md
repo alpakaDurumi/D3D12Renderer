@@ -17,7 +17,7 @@ The goal of this project is to implement rendering techniques with a modern grap
     - Spot light
     - PCF (Percentage-Closer Filtering) soft shadows
 - Parallax occlusion mapping
-- Blinn-Phong reflection model
+- Physically Based Rendering (Cook-Torrance reflectance model)
 - Selection outline
 - Render graph (pass dependency declarations, automatic resource barriers)
 - HDR pipeline (FP16 render target) with ACES filmic tone mapping ([Narkowicz fit](https://knarkowicz.wordpress.com/2016/01/06/aces-filmic-tone-mapping-curve/))

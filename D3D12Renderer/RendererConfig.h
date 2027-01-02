@@ -63,13 +63,11 @@ inline DXGI_FORMAT GetGBufferFormat(GBufferSlot slot)
 {
     switch (slot)
     {
-    case GBufferSlot::ALBEDO:
+    case GBufferSlot::BASE_COLOR:
         return DXGI_FORMAT_R8G8B8A8_UNORM;
     case GBufferSlot::NORMAL:
         return DXGI_FORMAT_R16G16B16A16_FLOAT;
-    case GBufferSlot::MATERIAL_AMBIENT:
-        return DXGI_FORMAT_R8G8B8A8_UNORM;
-    case GBufferSlot::MATERIAL_SPECULAR:
+    case GBufferSlot::METALLIC_ROUGHNESS:
         return DXGI_FORMAT_R8G8B8A8_UNORM;
     default:
         assert(false);

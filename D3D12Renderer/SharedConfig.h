@@ -21,10 +21,9 @@ enum class LightType
 
 enum class GBufferSlot
 {
-    ALBEDO,
+    BASE_COLOR,
     NORMAL,
-    MATERIAL_AMBIENT,
-    MATERIAL_SPECULAR,
+    METALLIC_ROUGHNESS,
     NUM_GBUFFER_SLOTS
 };
 #else  // __cplusplus
@@ -37,11 +36,10 @@ static const uint LIGHT_TYPE_DIRECTIONAL = 0;
 static const uint LIGHT_TYPE_POINT = 1;
 static const uint LIGHT_TYPE_SPOT = 2;
 
-static const uint GBUFFER_SLOT_ALBEDO = 0;
+static const uint GBUFFER_SLOT_BASE_COLOR = 0;
 static const uint GBUFFER_SLOT_NORMAL = 1;
-static const uint GBUFFER_SLOT_MAT_AMBIENT = 2;
-static const uint GBUFFER_SLOT_MAT_SPECULAR = 3;
-static const uint NUM_GBUFFER_SLOTS = 4;
+static const uint GBUFFER_SLOT_METALLIC_ROUGHNESS = 2;
+static const uint NUM_GBUFFER_SLOTS = 3;
 #endif // __cplusplus
 
 #endif // SHARED_CONFIG

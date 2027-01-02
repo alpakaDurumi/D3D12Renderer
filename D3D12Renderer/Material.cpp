@@ -9,31 +9,29 @@ using namespace DirectX;
 Material::Material(DescriptorAllocation&& allocation)
     : m_cbv(std::move(allocation))
 {
-    SetTexture(TextureSlot::ALBEDO, "builtin://texture/white");
+    SetTexture(TextureSlot::BASE_COLOR, "builtin://texture/white");
     SetTexture(TextureSlot::NORMALMAP, "builtin://texture/flat_normal");
+    SetTexture(TextureSlot::METALLIC_ROUGHNESS, "builtin://texture/white");
     SetTexture(TextureSlot::HEIGHTMAP, "builtin://texture/white");
 
-    SetTextureAddressingModes(TextureAddressingMode::WRAP, TextureAddressingMode::WRAP, TextureAddressingMode::WRAP);
+    SetTextureAddressingModes(TextureAddressingMode::WRAP, TextureAddressingMode::WRAP, TextureAddressingMode::WRAP, TextureAddressingMode::WRAP);
 
-    m_constantData.SetAmbient(XMFLOAT4(0.2f, 0.2f, 0.2f, 1.0f));
-    m_constantData.SetSpecular(XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f));
-    m_constantData.shininess = 1.0f;
     m_renderingPath = RenderingPath::DEFERRED;
 }
 
-void Material::SetAmbient(DirectX::XMFLOAT4 ambient)
+void Material::SetBaseColorFactor(DirectX::XMFLOAT3 baseColorFactor)
 {
-    m_constantData.SetAmbient(ambient);
+    m_constantData.baseColorFactor = baseColorFactor;
 }
 
-void Material::SetSpecular(DirectX::XMFLOAT4 specular)
+void Material::SetMetallicFactor(float metallicFactor)
 {
-    m_constantData.SetSpecular(specular);
+    m_constantData.metallicFactor = metallicFactor;
 }
 
-void Material::SetShininess(float shininess)
+void Material::SetRoughnessFactor(float roughnessFactor)
 {
-    m_constantData.shininess = shininess;
+    m_constantData.roughnessFactor = roughnessFactor;
 }
 
 void Material::SetTexture(TextureSlot slot, const AssetID& id)
@@ -47,10 +45,15 @@ void Material::SetTextureAddressingMode(TextureSlot textureSlot, TextureAddressi
     m_constantData.textureAddressingModes[static_cast<UINT>(textureSlot)] = static_cast<UINT>(addressingMode);
 }
 
-void Material::SetTextureAddressingModes(TextureAddressingMode albedoAddressingMode, TextureAddressingMode normalMapAddressingMode, TextureAddressingMode heightMapAddressingMode)
+void Material::SetTextureAddressingModes(
+    TextureAddressingMode baseColorAddressingMode,
+    TextureAddressingMode normalMapAddressingMode,
+    TextureAddressingMode metallicRoughnessAddressingMode,
+    TextureAddressingMode heightMapAddressingMode)
 {
-    SetTextureAddressingMode(TextureSlot::ALBEDO, albedoAddressingMode);
+    SetTextureAddressingMode(TextureSlot::BASE_COLOR, baseColorAddressingMode);
     SetTextureAddressingMode(TextureSlot::NORMALMAP, normalMapAddressingMode);
+    SetTextureAddressingMode(TextureSlot::METALLIC_ROUGHNESS, metallicRoughnessAddressingMode);
     SetTextureAddressingMode(TextureSlot::HEIGHTMAP, heightMapAddressingMode);
 }
 
@@ -65,10 +68,11 @@ void Material::SetTextureTileScale(TextureSlot textureSlot, float tileScale)
     m_constantData.textureTileScales[static_cast<UINT>(textureSlot)] = tileScale;
 }
 
-void Material::SetTextureTileScales(float albedo, float normal, float height)
+void Material::SetTextureTileScales(float baseColor, float normal, float metallicRoughness, float height)
 {
-    SetTextureTileScale(TextureSlot::ALBEDO, albedo);
+    SetTextureTileScale(TextureSlot::BASE_COLOR, baseColor);
     SetTextureTileScale(TextureSlot::NORMALMAP, normal);
+    SetTextureTileScale(TextureSlot::METALLIC_ROUGHNESS, metallicRoughness);
     SetTextureTileScale(TextureSlot::HEIGHTMAP, height);
 }
 

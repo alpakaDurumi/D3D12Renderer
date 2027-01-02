@@ -14,12 +14,11 @@ float4 main(FullScreenPSInput input) : SV_TARGET
 
     // Sample GBuffers
     int2 texCoord = int2(input.pos.xy);
-    float4 packed = g_gBuffers[GBUFFER_SLOT_NORMAL].Load(int3(texCoord, 0));
-    data.albedo = float4(g_gBuffers[GBUFFER_SLOT_ALBEDO].Load(int3(texCoord, 0)).rgb, 1.0f);
-    data.ambient = float4(g_gBuffers[GBUFFER_SLOT_MAT_AMBIENT].Load(int3(texCoord, 0)).rgb, 1.0f);
-    data.specular = float4(g_gBuffers[GBUFFER_SLOT_MAT_SPECULAR].Load(int3(texCoord, 0)).rgb, 1.0f);
-    data.normalWorld = packed.xyz;
-    data.shininess = packed.w;
+    data.baseColor = g_gBuffers[GBUFFER_SLOT_BASE_COLOR].Load(int3(texCoord, 0)).rgb;
+    data.normalWorld = g_gBuffers[GBUFFER_SLOT_NORMAL].Load(int3(texCoord, 0)).xyz;
+    float4 packed = g_gBuffers[GBUFFER_SLOT_METALLIC_ROUGHNESS].Load(int3(texCoord, 0));
+    data.metallic = packed.r;
+    data.roughness = packed.g;
 
     // reconstruct world position
     float depth = g_depthBuffer.Load(int3(texCoord, 0)).r;

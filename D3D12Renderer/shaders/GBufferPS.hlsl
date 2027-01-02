@@ -4,10 +4,9 @@
 
 struct GBufferOutput
 {
-    float4 albedo : SV_Target0;
-    float4 normal : SV_Target1; // pack with shininess
-    float4 materialAmbient : SV_Target2;
-    float4 materialSpecular : SV_Target3;
+    float4 baseColor : SV_Target0;
+    float4 normal : SV_Target1;
+    float4 metallicRoughness : SV_Target2;
 };
 
 GBufferOutput main(MeshPSInput input)
@@ -17,10 +16,9 @@ GBufferOutput main(MeshPSInput input)
     GBufferOutput output;
     
     // Pack
-    output.albedo = data.albedo;
-    output.normal = float4(data.normalWorld, data.shininess);
-    output.materialAmbient = data.ambient;
-    output.materialSpecular = data.specular;
+    output.baseColor = float4(data.baseColor, 1.0f);
+    output.normal = float4(data.normalWorld, 0.0f);
+    output.metallicRoughness = float4(data.metallic, data.roughness, 0.0f, 0.0f);
     
     return output;
 }

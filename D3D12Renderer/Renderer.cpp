@@ -887,7 +887,7 @@ void Renderer::LoadAssets()
         CreateMaterial("builtin://material/default");
     }
 
-    auto allocations = m_descriptorAllocators[D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV].Allocate(3).Split();
+    auto allocations = m_descriptorAllocators[D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV].Allocate(4).Split();
 
     m_sceneManager.AddAssetTexture(
         pCommandList,
@@ -913,6 +913,16 @@ void Renderer::LoadAssets()
         pCommandList,
         std::move(allocations[2]),
         uploadAllocator,
+        L"textures/PavingStones150_4K-PNG_ORM.png",
+        false,
+        true,
+        false,
+        false);
+
+    m_sceneManager.AddAssetTexture(
+        pCommandList,
+        std::move(allocations[3]),
+        uploadAllocator,
         L"textures/PavingStones150_4K-PNG_Displacement.png",
         false,
         true,
@@ -922,18 +932,17 @@ void Renderer::LoadAssets()
     // Add materials
     auto hBaseMat = CreateMaterial("PavingStones150");
     auto* pBaseMat = m_sceneManager.GetMaterial(hBaseMat);
-    pBaseMat->SetAmbient(XMFLOAT4(0.2f, 0.2f, 0.2f, 1.0f));
-    pBaseMat->SetSpecular(XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f));
-    pBaseMat->SetShininess(10.0f);
-    pBaseMat->SetTexture(TextureSlot::ALBEDO, "textures/PavingStones150_4K-PNG_Color.png");
+    pBaseMat->SetTexture(TextureSlot::BASE_COLOR, "textures/PavingStones150_4K-PNG_Color.png");
     pBaseMat->SetTexture(TextureSlot::NORMALMAP, "textures/PavingStones150_4K-PNG_NormalDX.png");
+    pBaseMat->SetTexture(TextureSlot::METALLIC_ROUGHNESS, "textures/PavingStones150_4K-PNG_ORM.png");
+    pBaseMat->SetRoughnessFactor(1.0f);
     pBaseMat->SetTexture(TextureSlot::HEIGHTMAP, "textures/PavingStones150_4K-PNG_Displacement.png");
-    pBaseMat->SetTextureAddressingModes(TextureAddressingMode::WRAP, TextureAddressingMode::WRAP, TextureAddressingMode::WRAP);
+    pBaseMat->SetTextureAddressingModes(TextureAddressingMode::WRAP, TextureAddressingMode::WRAP, TextureAddressingMode::WRAP, TextureAddressingMode::WRAP);
     pBaseMat->SetRenderingPath(RenderingPath::DEFERRED);
 
     auto hPlaneMat = CloneMaterial(hBaseMat, "PlaneMat");
     auto* pPlaneMat = m_sceneManager.GetMaterial(hPlaneMat);
-    pPlaneMat->SetTextureTileScales(50.0f, 50.0f, 50.0f);
+    pPlaneMat->SetTextureTileScales(50.0f, 50.0f, 50.0f, 50.0f);
 
     // Add meshes
     auto hCubeMesh = m_sceneManager.AddMesh(pCommandList, uploadAllocator, GeometryGenerator::GenerateCube());
@@ -1028,7 +1037,7 @@ void Renderer::LoadAssets()
         "GBuffer",
         true,
         D3D12_BARRIER_LAYOUT_RENDER_TARGET,
-        GetSubresourceCount(m_device.Get(), m_frameResources.front().GetGBuffer(GBufferSlot::ALBEDO)));
+        GetSubresourceCount(m_device.Get(), m_frameResources.front().GetGBuffer(GBufferSlot::BASE_COLOR)));
     for (UINT slot = 0; slot < static_cast<UINT>(GBufferSlot::NUM_GBUFFER_SLOTS); ++slot)
     {
         std::vector<ID3D12Resource*> pGBuffers(FrameCount);
@@ -1146,7 +1155,7 @@ void Renderer::CreateRootSignature()
     m_rootSignature[6].InitAsTable(1, D3D12_SHADER_VISIBILITY_PIXEL);
     m_rootSignature[6].InitAsRange(0, 0, 2, D3D12_DESCRIPTOR_RANGE_TYPE_CBV, UINT_MAX, D3D12_DESCRIPTOR_RANGE_FLAG_DATA_STATIC);
 
-    // Descriptor table for textures (albedo, normal map, height map)
+    // Descriptor table for textures (base color, normal map, height map, etc.)
     m_rootSignature[7].InitAsTable(1, D3D12_SHADER_VISIBILITY_PIXEL);
     m_rootSignature[7].InitAsRange(0, 0, 1, D3D12_DESCRIPTOR_RANGE_TYPE_SRV, UINT_MAX, D3D12_DESCRIPTOR_RANGE_FLAG_DATA_STATIC);
 

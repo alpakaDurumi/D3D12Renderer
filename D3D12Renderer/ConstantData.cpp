@@ -37,15 +37,3 @@ void XM_CALLCONV LightConstantData::SetViewProjection(FXMMATRIX viewProjection, 
 {
     XMStoreFloat4x4(&this->viewProjection[idx], XMMatrixTranspose(viewProjection));
 }
-
-// MaterialConstantData
-// Use linear color for gamma-correct rendering
-void MaterialConstantData::SetAmbient(XMFLOAT4 ambient)
-{
-    XMStoreFloat3(&this->materialAmbient, XMColorSRGBToRGB(XMLoadFloat4(&ambient)));
-}
-
-void MaterialConstantData::SetSpecular(XMFLOAT4 specular)
-{
-    XMStoreFloat3(&this->materialSpecular, XMColorSRGBToRGB(XMLoadFloat4(&specular)));
-}

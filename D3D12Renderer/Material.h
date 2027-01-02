@@ -14,8 +14,9 @@
 
 enum class TextureSlot
 {
-    ALBEDO,
+    BASE_COLOR,
     NORMALMAP,
+    METALLIC_ROUGHNESS,
     HEIGHTMAP,
     NUM_TEXTURE_SLOTS
 };
@@ -35,18 +36,22 @@ class Material
 public:
     Material(DescriptorAllocation&& allocation);
 
-    void SetAmbient(DirectX::XMFLOAT4 ambient);
-    void SetSpecular(DirectX::XMFLOAT4 specular);
-    void SetShininess(float shininess);
+    void SetBaseColorFactor(DirectX::XMFLOAT3 baseColorFactor);    // linear color
+    void SetMetallicFactor(float metallicFactor);
+    void SetRoughnessFactor(float roughnessFactor);
 
     void SetTexture(TextureSlot slot, const AssetID& id);
     void SetTextureAddressingMode(TextureSlot textureSlot, TextureAddressingMode addressingMode);
-    void SetTextureAddressingModes(TextureAddressingMode albedoAddressingMode, TextureAddressingMode normalMapAddressingMode, TextureAddressingMode heightMapAddressingMode);
+    void SetTextureAddressingModes(
+        TextureAddressingMode baseColorAddressingMode,
+        TextureAddressingMode normalMapAddressingMode,
+        TextureAddressingMode metallicRoughnessAddressingMode,
+        TextureAddressingMode heightMapAddressingMode);
 
     void UpdateTextureIndices(const SceneManager& sceneManager);
 
     void SetTextureTileScale(TextureSlot textureSlot, float tileScale);
-    void SetTextureTileScales(float albedo, float normal, float height);
+    void SetTextureTileScales(float baseColor, float normal, float metallicRoughness, float height);
 
     MaterialConstantData* GetConstantDataPtr();
 
